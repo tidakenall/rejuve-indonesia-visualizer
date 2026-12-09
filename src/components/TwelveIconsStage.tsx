@@ -1,0 +1,557 @@
+"use client";
+
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import Link from "next/link";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "motion/react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
+import { EASE_OUT, PILLAR_COMPACT, UI_SPRING } from "@/lib/constants";
+import { playSwitch, playTick } from "@/lib/sound";
+import { cx } from "@/lib/cx";
+import type { RejuveMenu } from "@/lib/types";
+
+interface TwelveIconsStageProps {
+  menus: RejuveMenu[];
+  onOpenDetail: (menu: RejuveMenu) => void;
+  onSkipToCatalog: () => void;
+}
+
+type ExhibitionMode = "exhibition" | "wheel";
+
+/* Refined museum-paper botanical mineral wall tints (subtle low-saturation stone tones so
+ * studio bottles dissolve seamlessly via mix-blend-multiply with zero square edges). */
+const MINERAL_WALL: Record<string, string> = {
+  "asian-green": "#EAEFE4",
+  "firey-beat": "#F4E7EA",
+  "u-glw": "#F6EFE1",
+  "tropic-chia": "#F5F0DF",
+  "crush-watermelon": "#F6E9E7",
+  "turmeric-ginger-shot": "#F5ECD8",
+  "beat-that": "#F3E6E9",
+  "tropic-orange": "#F6EDE0",
+  "green-glory": "#E8EEE4",
+  copacabana: "#F4EFE2",
+  "chocolate-high-almond": "#EDE6DE",
+  "almond-milk": "#F1EDE6",
+};
+
+/* Awwwards SOTD Full-Viewport Zero-Box Exhibition for "Twelve Raw Icons":
+ * Synthesizes AUGE Experience (zero boxed cards, full-bleed edge-to-edge bleeding typography),
+ * ViV MGMT (cropped giant wordmark interleaved behind floating photography in negative space),
+ * SANTAL (full-bleed surface polarity shifts + 1px architectural floor hairline),
+ * Agrumea Farm (floating botanical glass vessels over mineral stone), and
+ * Creative Reference Library (60fps wave-magnified bottle lineup + full-bleed 3D Wheel mode). */
+export function TwelveIconsStage({
+  menus,
+  onOpenDetail,
+  onSkipToCatalog,
+}: TwelveIconsStageProps) {
+  const reduced = usePrefersReducedMotion();
+  const [mode, setMode] = useState<ExhibitionMode>("exhibition");
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [hoverLineIdx, setHoverLineIdx] = useState<number | null>(null);
+
+  // Smooth 3D tilt + parallax for the monumental free-floating center bottle
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const smx = useSpring(mx, { stiffness: 140, damping: 24, mass: 0.7 });
+  const smy = useSpring(my, { stiffness: 140, damping: 24, mass: 0.7 });
+
+  const bottleRotate = useTransform(smx, [-0.5, 0.5], [-4.5, 4.5]);
+  const bottleX = useTransform(smx, [-0.5, 0.5], [-16, 16]);
+  const bottleY = useTransform(smy, [-0.5, 0.5], [-10, 10]);
+  const wordX = useTransform(smx, [-0.5, 0.5], [38, -38]);
+
+  const dragStartX = useRef<number | null>(null);
+
+  if (menus.length === 0) return null;
+
+  const total = menus.length;
+  const safeIdx = ((activeIdx % total) + total) % total;
+  const active = menus[safeIdx];
+  const wallBg = MINERAL_WALL[active.id] ?? "#F5F3EE";
+
+  const selectIndex = (idx: number, sound = true) => {
+    const next = ((idx % total) + total) % total;
+    if (next === safeIdx) return;
+    if (sound) playTick(next % 6);
+    setActiveIdx(next);
+  };
+
+  const handleStageMove = (e: ReactPointerEvent<HTMLElement>) => {
+    if (reduced || e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5);
+    my.set((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5);
+  };
+
+  const handleLineupMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (reduced || e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const frac = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const floatIdx = Math.max(0, Math.min(total - 1, frac * total - 0.5));
+    setHoverLineIdx(floatIdx);
+    const nearest = Math.round(floatIdx);
+    if (nearest >= 0 && nearest < total && nearest !== safeIdx) {
+      selectIndex(nearest, true);
+    }
+  };
+
+  const handleWheelDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    dragStartX.current = e.clientX;
+  };
+
+  const handleWheelUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (dragStartX.current === null) return;
+    const delta = e.clientX - dragStartX.current;
+    dragStartX.current = null;
+    if (Math.abs(delta) > 36) {
+      selectIndex(safeIdx + (delta < 0 ? 1 : -1));
+    }
+  };
+
+  return (
+    <section
+      aria-label="Twelve raw icons botanical exhibition"
+      onPointerMove={handleStageMove}
+      onPointerLeave={() => {
+        mx.set(0);
+        my.set(0);
+        setHoverLineIdx(null);
+      }}
+      style={{
+        backgroundColor: wallBg,
+        transition: "background-color 600ms cubic-bezier(0.23, 1, 0.32, 1)",
+      }}
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden text-[#111211]"
+    >
+      {/* TOP BAR: Edge-Pinned Minimal Swiss Controls (ViV + SANTAL inspired — zero boxes) */}
+      <div className="relative z-20 flex w-full flex-wrap items-center justify-between gap-4 px-6 pt-8 sm:px-10 md:px-18">
+        <div className="flex items-baseline gap-4">
+          <h2 className="allo-display text-lg font-black tracking-tight text-[#111211] sm:text-xl">
+            Twelve raw{" "}
+            <span className="font-normal italic text-[#111211]/55">icons</span>
+          </h2>
+          <span className="text-xs font-bold text-[#111211]/45">
+            {String(safeIdx + 1).padStart(2, "0")} / {total}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-5">
+          {/* Pure typographic mode switcher */}
+          <div
+            role="radiogroup"
+            aria-label="Exhibition view mode"
+            className="inline-flex items-center gap-1 rounded-pill bg-[#111211]/[0.07] p-1"
+          >
+            {(
+              [
+                ["exhibition", "Lineup"],
+                ["wheel", "3D Wheel"],
+              ] as const
+            ).map(([m, label]) => {
+              const isActive = mode === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={isActive}
+                  onClick={() => {
+                    playSwitch();
+                    setMode(m);
+                  }}
+                  className={cx(
+                    "pressable relative h-8 cursor-pointer rounded-pill px-4 text-xs font-bold transition-colors",
+                    isActive
+                      ? "text-[#F5F3EE]"
+                      : "text-[#111211]/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#111211]"
+                  )}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="twelve-icons-exhibition-pill"
+                      transition={reduced ? { duration: 0 } : UI_SPRING}
+                      className="absolute inset-0 rounded-pill bg-[#111211]"
+                    />
+                  )}
+                  <span className="relative">{label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={onSkipToCatalog}
+            className="pressable inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[#111211]/65 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#111211]"
+          >
+            <span>All 76</span>
+            <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
+          </button>
+        </div>
+      </div>
+
+      {/* =================================================================
+       * MODE A: FULL-VIEWPORT LIVING EXHIBITION + 60FPS MAGNETIC LINEUP
+       * ================================================================= */}
+      {mode === "exhibition" ? (
+        <>
+          {/* CENTER MONUMENTAL STAGE: Zero Boxes, Pure Negative Space + Bleed Type + Giant 3D Bottle */}
+          <div
+            onPointerDown={handleWheelDown}
+            onPointerUp={handleWheelUp}
+            className="relative flex flex-1 flex-col items-center justify-center px-6 py-6 sm:px-10 md:px-18"
+          >
+            {/* Colossal edge-to-edge bleeding Allo wordmark behind the floating bottle */}
+            <motion.div
+              aria-hidden="true"
+              style={reduced ? undefined : { x: wordX }}
+              className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none text-center"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={`bg-word-${active.id}`}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -24, scale: 1.02 }}
+                  transition={{ duration: 0.36, ease: EASE_OUT }}
+                  className="allo-display whitespace-nowrap text-[clamp(96px,17.5vw,270px)] leading-[0.84] font-black tracking-[-0.06em] text-[#111211]/[0.07]"
+                >
+                  {active.name}
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Asymmetric 3-Column Editorial Composition: Left Specs | Giant Free-Floating Bottle | Right Manifesto & CTA */}
+            <div className="relative grid w-full max-w-[1380px] grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1fr)]">
+              {/* LEFT: Pure Typographic Botanical Coordinates (no boxes, hairline baseline only) */}
+              <div className="order-2 grid content-center gap-5 lg:order-1">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`left-spec-${active.id}`}
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                    transition={{ duration: 0.28, ease: EASE_OUT }}
+                    className="grid gap-4"
+                  >
+                    <div className="text-xs font-bold text-[#111211]/50">{active.category}</div>
+                    <h3 className="allo-display text-[clamp(36px,4.4vw,64px)] leading-[0.9] font-black tracking-[-0.045em] text-[#111211]">
+                      {active.name}
+                    </h3>
+                    <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[#111211]/12 pt-4 text-xs">
+                      <div>
+                        <div className="text-[#111211]/45">Lead benefit</div>
+                        <div className="mt-0.5 text-sm font-extrabold text-[#111211]">
+                          {PILLAR_COMPACT[active.top_benefit]}{" "}
+                          {active.benefit_scores[active.top_benefit]}/5
+                        </div>
+                      </div>
+                      {active.calories_250ml !== null && (
+                        <div>
+                          <div className="text-[#111211]/45">Energy</div>
+                          <div className="mt-0.5 text-sm font-extrabold text-[#111211]">
+                            {active.calories_250ml} kcal
+                          </div>
+                        </div>
+                      )}
+                      {active.sizes_ml && (
+                        <div>
+                          <div className="text-[#111211]/45">Volume</div>
+                          <div className="mt-0.5 text-sm font-extrabold text-[#111211]">
+                            {active.sizes_ml[0]} ml
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* CENTER: ENORMOUS FREE-FLOATING STUDIO BOTTLE — ZERO BOX, ZERO PERSPECTIVE ISOLATION */}
+              <div className="order-1 flex items-center justify-center lg:order-2">
+                <motion.button
+                  type="button"
+                  onClick={() => onOpenDetail(active)}
+                  aria-label={`Inspect ${active.name}`}
+                  style={
+                    reduced
+                      ? undefined
+                      : {
+                          x: bottleX,
+                          y: bottleY,
+                          rotate: bottleRotate,
+                        }
+                  }
+                  className="relative flex h-[340px] w-full max-w-[440px] cursor-pointer items-center justify-center bg-transparent mix-blend-multiply sm:h-[420px] lg:h-[490px]"
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    {active.image && (
+                      <motion.img
+                        key={`hero-bottle-${active.id}`}
+                        src={active.image.local_path}
+                        alt={active.name}
+                        width={800}
+                        height={800}
+                        loading="eager"
+                        draggable={false}
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.92 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, y: -22, scale: 0.94 }}
+                        transition={{ duration: 0.34, ease: EASE_OUT }}
+                        className="h-full w-full object-contain brightness-[1.06] contrast-[1.06]"
+                      />
+                    )}
+                  </AnimatePresence>
+                </motion.button>
+              </div>
+
+              {/* RIGHT: AUGE-Style Editorial Manifesto + Ingredients + Direct Actions */}
+              <div className="order-3 grid content-center gap-5 lg:justify-items-end lg:text-right">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`right-spec-${active.id}`}
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                    transition={{ duration: 0.28, ease: EASE_OUT }}
+                    className="grid gap-4 lg:justify-items-end"
+                  >
+                    <p className="max-w-[34ch] text-base leading-relaxed font-medium text-[#111211]/78">
+                      {active.benefit_summary}
+                    </p>
+
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[#111211]/55 lg:justify-end">
+                      {active.ingredients.map((ing) => (
+                        <span key={ing}>{ing}</span>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => onOpenDetail(active)}
+                        className="pressable inline-flex h-11 cursor-pointer items-center rounded-pill bg-[#111211]/[0.08] px-5 text-xs font-bold text-[#111211] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#111211]/15"
+                      >
+                        Quick peek
+                      </button>
+                      <Link
+                        href={`/drink/${active.id}`}
+                        className="pressable inline-flex h-11 items-center gap-2 rounded-pill bg-[#111211] px-6 text-xs font-bold text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90"
+                      >
+                        <span>Open dossier</span>
+                        <ArrowUpRight aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+                      </Link>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+
+          {/* BOTTOM FULL-WIDTH MAGNETIC 12-BOTTLE ARCHITECTURAL GALLERY LINEUP (ZERO BOXES!) */}
+          <div className="relative w-full px-4 pb-8 sm:px-10 md:px-18">
+            <div
+              onPointerMove={handleLineupMove}
+              onPointerLeave={() => setHoverLineIdx(null)}
+              className="mx-auto grid max-w-[1380px] grid-cols-6 items-end gap-1 border-b border-[#111211]/15 pb-3 sm:grid-cols-12 sm:gap-2"
+            >
+              {menus.map((menu, i) => {
+                const isSelected = i === safeIdx;
+                // Continuous Gaussian dock wave magnification across all 12 free-floating bottles
+                const focusPos = hoverLineIdx !== null ? hoverLineIdx : safeIdx;
+                const dist = Math.abs(i - focusPos);
+                const wave = reduced ? 0 : Math.exp(-(dist * dist) / 2.2);
+                const scale = 1 + wave * 0.42;
+                const liftY = -(wave * 18);
+
+                return (
+                  <motion.button
+                    key={menu.id}
+                    type="button"
+                    onClick={() => {
+                      if (isSelected) onOpenDetail(menu);
+                      else selectIndex(i);
+                    }}
+                    onFocus={() => selectIndex(i, false)}
+                    aria-label={`${menu.name} (${i + 1} of ${total})`}
+                    aria-pressed={isSelected}
+                    animate={{
+                      scale: reduced ? (isSelected ? 1.12 : 1) : scale,
+                      y: reduced ? (isSelected ? -6 : 0) : liftY,
+                      opacity: isSelected ? 1 : 0.48 + wave * 0.48,
+                    }}
+                    transition={
+                      reduced
+                        ? { duration: 0.1 }
+                        : { type: "spring", stiffness: 360, damping: 28, mass: 0.6 }
+                    }
+                    className="group relative flex origin-bottom cursor-pointer flex-col items-center mix-blend-multiply focus-visible:outline-none"
+                  >
+                    {menu.image && (
+                      <img
+                        src={menu.image.local_path}
+                        alt=""
+                        width={240}
+                        height={240}
+                        loading="eager"
+                        draggable={false}
+                        className="h-[78px] w-full object-contain brightness-[1.06] contrast-[1.06] sm:h-[112px]"
+                      />
+                    )}
+                  </motion.button>
+                );
+              })}
+            </div>
+
+            {/* Razor-clean 1px hairline floor readout beneath the 12 standing bottles */}
+            <div className="mx-auto mt-3 flex max-w-[1380px] items-center justify-between gap-4 text-xs">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => selectIndex(safeIdx - 1)}
+                  aria-label="Previous icon"
+                  className="pressable inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill bg-[#111211]/[0.08] text-[#111211] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#111211] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]"
+                >
+                  <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectIndex(safeIdx + 1)}
+                  aria-label="Next icon"
+                  className="pressable inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill bg-[#111211]/[0.08] text-[#111211] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#111211] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]"
+                >
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
+                </button>
+                <span className="hidden font-semibold text-[#111211]/50 sm:inline">
+                  Glide across all 12 bottles to inspect
+                </span>
+              </div>
+
+              <div className="font-extrabold text-[#111211]">
+                {String(safeIdx + 1).padStart(2, "0")} — {active.name}
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        /* =================================================================
+         * MODE B: FULL-BLEED RADIAL BOTANICAL WHEEL (ZERO BOXED FRAME, ZERO ISOLATION)
+         * ================================================================= */
+        <div
+          onPointerDown={handleWheelDown}
+          onPointerUp={handleWheelUp}
+          className="relative flex flex-1 cursor-grab flex-col justify-between px-6 py-8 select-none active:cursor-grabbing sm:px-10 md:px-18"
+        >
+          {/* Full-bleed cropped bleeding typography */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[clamp(96px,18vw,270px)] leading-[0.84] font-black tracking-[-0.06em] text-[#111211]/[0.065]"
+          >
+            {active.name}
+          </div>
+
+          {/* Curved Orbital Bottle Wheel Floating Directly on Full-Bleed Mineral Canvas */}
+          <div className="relative my-auto flex h-[430px] w-full items-center justify-center sm:h-[510px]">
+            {menus.map((menu, i) => {
+              let offset = i - safeIdx;
+              if (offset > total / 2) offset -= total;
+              if (offset < -total / 2) offset += total;
+              const abs = Math.abs(offset);
+              if (abs > 3) return null;
+
+              const xPos = offset * 245;
+              const yPos = abs * abs * 24;
+              const scale = abs === 0 ? 1.24 : abs === 1 ? 0.84 : abs === 2 ? 0.6 : 0.42;
+              const rotate = offset * 4.5;
+              const opacity = abs === 0 ? 1 : abs === 1 ? 0.82 : abs === 2 ? 0.46 : 0.2;
+
+              return (
+                <motion.button
+                  key={menu.id}
+                  type="button"
+                  onClick={() => {
+                    if (abs === 0) onOpenDetail(menu);
+                    else selectIndex(i);
+                  }}
+                  aria-label={abs === 0 ? `Inspect ${menu.name}` : `Rotate to ${menu.name}`}
+                  animate={{
+                    x: xPos,
+                    y: yPos,
+                    scale,
+                    rotate,
+                    opacity,
+                  }}
+                  transition={
+                    reduced
+                      ? { duration: 0.12 }
+                      : { type: "spring", stiffness: 260, damping: 28, mass: 0.75 }
+                  }
+                  className="absolute flex w-[270px] cursor-pointer flex-col items-center bg-transparent mix-blend-multiply sm:w-[330px]"
+                >
+                  {menu.image && (
+                    <img
+                      src={menu.image.local_path}
+                      alt=""
+                      width={800}
+                      height={800}
+                      draggable={false}
+                      className="h-[290px] w-[290px] object-contain brightness-[1.06] contrast-[1.06] sm:h-[360px] sm:w-[360px]"
+                    />
+                  )}
+                </motion.button>
+              );
+            })}
+          </div>
+
+          {/* Full-bleed Bottom Architectural Wheel Bar */}
+          <div className="relative z-20 mx-auto flex w-full max-w-[1380px] flex-wrap items-center justify-between gap-4 border-t border-[#111211]/12 pt-5">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => selectIndex(safeIdx - 1)}
+                aria-label="Rotate wheel left"
+                className="pressable inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-[#111211] text-[#F5F3EE]"
+              >
+                <ArrowLeft aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+              </button>
+              <button
+                type="button"
+                onClick={() => selectIndex(safeIdx + 1)}
+                aria-label="Rotate wheel right"
+                className="pressable inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-pill bg-[#111211] text-[#F5F3EE]"
+              >
+                <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+              </button>
+            </div>
+
+            <div className="text-center">
+              <div className="text-xl font-black tracking-tight text-[#111211]">
+                {active.name}
+              </div>
+              <div className="text-xs font-semibold text-[#111211]/60">
+                {PILLAR_COMPACT[active.top_benefit]} {active.benefit_scores[active.top_benefit]}/5
+                {active.calories_250ml !== null ? `, ${active.calories_250ml} kcal` : ""}
+              </div>
+            </div>
+
+            <Link
+              href={`/drink/${active.id}`}
+              className="pressable inline-flex h-10 items-center gap-1.5 rounded-pill bg-[#111211] px-5 text-xs font-bold text-[#F5F3EE]"
+            >
+              <span>Open dossier</span>
+              <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
+            </Link>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

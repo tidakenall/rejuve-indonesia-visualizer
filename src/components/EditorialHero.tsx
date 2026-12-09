@@ -1,0 +1,320 @@
+"use client";
+
+import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
+import Link from "next/link";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "motion/react";
+import { ArrowDown, ArrowUpRight, Pause, Play } from "lucide-react";
+import { KineticAlloTitle } from "@/components/KineticAlloTitle";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
+import { EASE_OUT, PILLAR_COMPACT } from "@/lib/constants";
+import { playTick } from "@/lib/sound";
+import type { RejuveMenu } from "@/lib/types";
+import { cx } from "@/lib/cx";
+
+interface HeroWorld {
+  menuId: string;
+  chapter: string;
+  worldName: string;
+  backdrop: string;
+  sublineMood: string;
+  accent: string;
+}
+
+const HERO_WORLDS: HeroWorld[] = [
+  {
+    menuId: "asian-green",
+    chapter: "01",
+    worldName: "Emerald Greens",
+    backdrop: "/images/editorial/hero-emerald.jpg",
+    sublineMood: "Chlorophyll, raw cold-pressed",
+    accent: "#4ADE80",
+  },
+  {
+    menuId: "firey-beat",
+    chapter: "02",
+    worldName: "Ruby Beetroot",
+    backdrop: "/images/editorial/hero-ruby.jpg",
+    sublineMood: "Beetroot & warming ginger",
+    accent: "#FB7185",
+  },
+  {
+    menuId: "turmeric-ginger-shot",
+    chapter: "03",
+    worldName: "Golden Jamu",
+    backdrop: "/images/editorial/hero-golden.jpg",
+    sublineMood: "Indonesian turmeric heritage",
+    accent: "#FBBF24",
+  },
+  {
+    menuId: "chocolate-high-almond",
+    chapter: "04",
+    worldName: "Velvet Cacao",
+    backdrop: "/images/editorial/hero-cacao.jpg",
+    sublineMood: "Roasted almond & raw cacao",
+    accent: "#D6A885",
+  },
+];
+
+const CYCLE_MS = 7500;
+
+interface EditorialHeroProps {
+  menus: RejuveMenu[];
+  onJumpToCatalog: () => void;
+}
+
+/* Pure Cinema Full-Viewport (100svh) Editorial Hero:
+ * - Zero ornaments, zero marquee tickers, zero watermark words, zero box outlines
+ * - Full-bleed Hasselblad macro liquid photography with directional clip-path wipes & pointer parallax
+ * - Monumental KineticAlloTitle + direct functional world selector */
+export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
+  const reduced = usePrefersReducedMotion();
+  const [idx, setIdx] = useState(0);
+  const [prevIdx, setPrevIdx] = useState<number | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [tabHidden, setTabHidden] = useState(false);
+
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 140, damping: 24, mass: 0.8 });
+  const sy = useSpring(my, { stiffness: 140, damping: 24, mass: 0.8 });
+
+  const bgX = useTransform(sx, [-0.5, 0.5], [24, -24]);
+  const bgY = useTransform(sy, [-0.5, 0.5], [14, -14]);
+
+  const byId = new Map(menus.map((m) => [m.id, m]));
+  const total = HERO_WORLDS.length;
+  const running = !paused && !hovered && !tabHidden && !reduced;
+
+  const go = useCallback(
+    (nextRaw: number, sound = true) => {
+      const next = ((nextRaw % total) + total) % total;
+      setIdx((cur) => {
+        if (cur === next) return cur;
+        setPrevIdx(cur);
+        if (sound) playTick(next);
+        return next;
+      });
+    },
+    [total]
+  );
+
+  useEffect(() => {
+    const onVis = () => setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  const world = HERO_WORLDS[idx];
+  const prevWorld = prevIdx !== null ? HERO_WORLDS[prevIdx] : null;
+  const activeMenu = byId.get(world.menuId) ?? menus[0];
+
+  const handleMove = (e: ReactPointerEvent<HTMLElement>) => {
+    if (reduced || e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5);
+    my.set((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5);
+  };
+
+  return (
+    <section
+      aria-label="the side : rejuve menu lab hero showcase"
+      onPointerEnter={() => setHovered(true)}
+      onPointerMove={handleMove}
+      onPointerLeave={() => {
+        setHovered(false);
+        mx.set(0);
+        my.set(0);
+      }}
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#090A09] text-[#F5F3EE]"
+    >
+      {/* Full-viewport bespoke Hasselblad macro liquid photography */}
+      <motion.div
+        aria-hidden="true"
+        style={reduced ? undefined : { x: bgX, y: bgY, scale: 1.07 }}
+        className="pointer-events-none absolute inset-0"
+      >
+        {prevWorld && (
+          <img
+            key={`prev-art-${prevWorld.chapter}`}
+            src={prevWorld.backdrop}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        )}
+        {prevIdx === null || reduced ? (
+          <img
+            key={`static-art-${world.chapter}`}
+            src={world.backdrop}
+            alt=""
+            loading="eager"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        ) : (
+          <motion.img
+            key={`live-art-${world.chapter}`}
+            src={world.backdrop}
+            alt=""
+            loading="eager"
+            initial={{ clipPath: "inset(0% 0% 0% 100%)", scale: 1.08 }}
+            animate={{ clipPath: "inset(0% 0% 0% 0%)", scale: 1 }}
+            transition={{ duration: 0.85, ease: EASE_OUT }}
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        )}
+
+        {/* Cinematic soft directional scrim — keeps right-side liquid splash radiant while anchoring left type */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(100deg, rgba(9,10,9,0.88) 0%, rgba(9,10,9,0.5) 44%, rgba(9,10,9,0.06) 76%, rgba(9,10,9,0.25) 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(9,10,9,0.28) 0%, rgba(9,10,9,0) 20%, rgba(9,10,9,0) 70%, rgba(9,10,9,0.92) 100%)",
+          }}
+        />
+      </motion.div>
+
+      {/* Center Monumental Typography Stage — Zero Boxes, Zero Outlines, Zero Ornaments */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-end px-6 pt-24 pb-12 sm:px-10 md:pt-14 md:pl-24">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeMenu.id}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -16 }}
+            transition={{ duration: 0.42, ease: EASE_OUT }}
+            className="grid max-w-[820px] gap-6"
+          >
+            <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[#F5F3EE]/65">
+              <span>{activeMenu.category}</span>
+              {activeMenu.sizes_ml && <span>{activeMenu.sizes_ml[0]} ml</span>}
+              <span>
+                {PILLAR_COMPACT[activeMenu.top_benefit]}{" "}
+                {activeMenu.benefit_scores[activeMenu.top_benefit]}/5
+              </span>
+            </div>
+
+            <div className="grid gap-1">
+              <KineticAlloTitle
+                text={activeMenu.name}
+                as="h1"
+                className="text-[clamp(56px,9.8vw,144px)] leading-[0.88] font-black tracking-[-0.05em] text-[#F5F3EE]"
+              />
+              <span className="text-[clamp(24px,3.2vw,46px)] leading-tight font-normal italic text-[#F5F3EE]/68">
+                {world.sublineMood}
+              </span>
+            </div>
+
+            <p className="max-w-[46ch] text-base leading-relaxed text-[#F5F3EE]/82 sm:text-lg">
+              {activeMenu.benefit_summary}
+            </p>
+
+            {/* Plain typographic ingredient readout */}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm font-medium text-[#F5F3EE]/65">
+              {activeMenu.ingredients.map((ing) => (
+                <span key={ing}>{ing}</span>
+              ))}
+            </div>
+
+            {/* Direct primary & catalog CTAs */}
+            <div className="flex flex-wrap items-center gap-5 pt-2">
+              <Link
+                href={`/drink/${activeMenu.id}`}
+                className="pressable inline-flex h-13 items-center gap-2.5 rounded-pill bg-[#F5F3EE] px-7 text-sm font-bold text-[#090A09] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white"
+              >
+                <span>Explore {activeMenu.name}</span>
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+              </Link>
+
+              <button
+                type="button"
+                onClick={onJumpToCatalog}
+                className="pressable inline-flex h-13 cursor-pointer items-center gap-2 text-sm font-semibold text-[#F5F3EE]/80 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]"
+              >
+                <span>Browse all 76 menus</span>
+                <ArrowDown aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Bottom Functional 4-World Selector */}
+      <div className="relative z-10 bg-gradient-to-t from-[#090A09] via-[#090A09]/80 to-transparent">
+        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 px-6 py-6 sm:px-10 md:pl-24">
+          <div
+            role="tablist"
+            aria-label="Featured menu chapters"
+            className="grid flex-1 grid-cols-2 gap-4 sm:grid-cols-4"
+          >
+            {HERO_WORLDS.map((w, i) => {
+              const isActive = i === idx;
+              return (
+                <button
+                  key={w.chapter}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => go(i)}
+                  className={cx(
+                    "pressable relative cursor-pointer pt-3 text-left transition-opacity duration-200",
+                    isActive
+                      ? "text-[#F5F3EE] opacity-100"
+                      : "text-[#F5F3EE]/45 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]/85"
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-[2px] overflow-hidden bg-white/15"
+                  >
+                    {isActive && (
+                      <span
+                        key={`hero-bar-${idx}`}
+                        onAnimationEnd={() => {
+                          if (running) go(idx + 1, false);
+                        }}
+                        className="block h-full w-full origin-left"
+                        style={{
+                          background: w.accent,
+                          animation: reduced ? "none" : `spotlight-fill ${CYCLE_MS}ms linear forwards`,
+                          animationPlayState: running ? "running" : "paused",
+                        }}
+                      />
+                    )}
+                  </span>
+                  <div className="truncate text-sm font-bold">{w.worldName}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-label={paused ? "Play showcase" : "Pause showcase"}
+            aria-pressed={paused}
+            className="pressable inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
+          >
+            {paused ? (
+              <Play aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+            ) : (
+              <Pause aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+            )}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

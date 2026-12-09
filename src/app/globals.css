@@ -1,0 +1,334 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-sunken: var(--surface-sunken);
+  --color-bottle-plinth: var(--bottle-plinth);
+  --color-photo-matte: var(--photo-matte);
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
+  --color-control-edge: var(--control-edge);
+  --color-focus: var(--focus);
+  --color-scrim: var(--scrim);
+  --color-steel: var(--steel);
+  --color-mark: var(--mark);
+  --color-mark-soft: var(--mark-soft);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-galaxy-side: var(--galaxy-side);
+  --color-galaxy-labs: var(--galaxy-labs);
+  --color-galaxy-records: var(--galaxy-records);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+
+  --shadow-*: initial;
+  --shadow-card: var(--elev-1);
+  --shadow-floating: var(--elev-3);
+}
+
+@theme {
+  --font-*: initial;
+  --font-sans: "Allo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-allo: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Allo", ui-sans-serif, system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 14px;
+  --text-base--line-height: 20px;
+  --text-md: 16px;
+  --text-md--line-height: 24px;
+  --text-md--letter-spacing: -0.005em;
+  --text-num: 18px;
+  --text-num--line-height: 24px;
+  --text-num--letter-spacing: -0.01em;
+  --text-lg: 20px;
+  --text-lg--line-height: 28px;
+  --text-lg--letter-spacing: -0.025em;
+  --text-xl: 24px;
+  --text-xl--line-height: 32px;
+  --text-xl--letter-spacing: -0.03em;
+
+  --spacing-control: 40px;
+  --spacing-control-sm: 32px;
+  --spacing-row: 36px;
+  --spacing-chip: 24px;
+  --spacing-icon-sm: 12px;
+  --spacing-icon: 16px;
+  --spacing-icon-lg: 20px;
+
+  --radius-*: initial;
+  --radius-sm: 6px;
+  --radius-field: 12px;
+  --radius-card: 16px;
+  --radius-floating: 20px;
+  --radius-pill: 999px;
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-layout: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@layer base {
+  html {
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    scrollbar-color: var(--border-hover) transparent;
+  }
+
+  body {
+    min-height: 100%;
+    margin: 0;
+    overflow-x: clip;
+    background: var(--surface-sunken);
+    color: var(--text);
+    font-family: var(--font-allo);
+    font-variation-settings: "ROND" 0;
+    font-size: 14px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  select {
+    font-family: inherit;
+    font-variation-settings: "ROND" 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+}
+
+/* Allo ROND 100 reserved strictly for brand moments; ROND 0 sharp across UI */
+.allo-brand {
+  font-family: var(--font-allo);
+  font-variation-settings: "ROND" 100;
+  letter-spacing: -0.032em;
+  word-spacing: 0.04em;
+  transition: font-variation-settings 320ms var(--ease-out), letter-spacing 320ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .allo-brand:hover {
+    font-variation-settings: "ROND" 15;
+    letter-spacing: -0.02em;
+  }
+}
+
+.allo-display {
+  font-family: var(--font-allo);
+  font-variation-settings: "ROND" 0;
+  letter-spacing: -0.032em;
+  word-spacing: 0.045em;
+  text-wrap: balance;
+}
+
+.allo-outline-word {
+  font-family: var(--font-allo);
+  font-variation-settings: "ROND" 95;
+  font-weight: 848;
+  letter-spacing: -0.08em;
+  transition: letter-spacing 500ms var(--ease-out);
+  display: inline-block;
+}
+@media (hover: hover) and (pointer: fine) {
+  .allo-outline-word:hover {
+    letter-spacing: -0.03em;
+  }
+}
+
+/* Immutable ui-satung Mark ink tone calculation (theme.css lines 262-271) */
+.mark-ink {
+  --mark-deep-c: color-mix(in oklch, currentColor, var(--mark-deep, black 0%));
+  --mark-pale-c: color-mix(in oklch, currentColor, var(--mark-pale, white 50%));
+}
+.mark-ink path {
+  opacity: var(--mark-veil, 1);
+  mix-blend-mode: var(--mark-blend, darken);
+}
+@supports (color: oklch(from red l c h)) {
+  .mark-ink {
+    --mark-deep-c: oklch(from currentColor calc(l + var(--mark-deep-dl, 0)) calc(c * 1.05) h);
+    --mark-pale-c: oklch(from currentColor min(calc(l + var(--mark-pale-dl, 0.17)), 0.93) calc(c * 0.9) h);
+  }
+}
+
+/* Neutral pointer-following spotlight (ui-satung theme.css lines 208-217; fine pointers only, zero colour glow) */
+@property --fx-x {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --fx-y {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --fx-on {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.fx-spotlight {
+  position: relative;
+  isolation: isolate;
+  transition: --fx-on var(--dur-overlay) ease, border-color var(--dur-swap) var(--ease-out);
+}
+.fx-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(360px circle at var(--fx-x) var(--fx-y), var(--surface-sunken), transparent 70%);
+  opacity: var(--fx-on);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx-spotlight:hover {
+    --fx-on: 1;
+  }
+}
+
+/* Tactile press feedback (ui-satung: scale .97 on :active only, never hover) */
+.pressable {
+  transition: background-color var(--dur-press) var(--ease-out),
+    border-color var(--dur-press) var(--ease-out),
+    color var(--dur-press) var(--ease-out),
+    opacity var(--dur-press) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Clean custom select (single Lucide chevron, zero native arrow) */
+.satung-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+.satung-select::-ms-expand {
+  display: none;
+}
+
+/* Seamless borderless bottle cutout on warm studio alabaster (#F5F3EE) */
+.bottle-cutout {
+  mix-blend-mode: multiply;
+  filter: brightness(1.06) contrast(1.06);
+}
+
+.bottle-stage-blend {
+  mix-blend-mode: var(--bottle-blend, multiply);
+}
+
+/* Architectural coordinate dot-plane for the Obsidian Botanical Observatory (DeepBook inspired) */
+.atlas-coord-grid {
+  background-image: radial-gradient(rgba(245, 243, 238, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Swatch bars for charts only (minimal, zero dots) */
+.swatch-bar {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Galaxy tag tone="side" (Display.tsx line 44) */
+.tag-side {
+  background: color-mix(in oklab, var(--galaxy-side) 13%, var(--surface));
+  color: color-mix(in oklab, var(--galaxy-side) 72%, var(--text));
+}
+
+@keyframes spotlight-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Scoped Volcanic Obsidian surface variables for dark editorial chapters (Alchemy Lab) */
+.obsidian-chapter {
+  --ink: #f3efe6;
+  --navy: #f3efe6;
+  --slate: #a8a49c;
+  --steel: #8c8880;
+  --mist: #383936;
+  --line: #242523;
+  --white: #131413;
+  --apple: #0a0b0a;
+  --primary: #f3efe6;
+  --on-primary: #0a0b0a;
+  --text: #f3efe6;
+  --text-muted: #a8a49c;
+  --surface: #131413;
+  --surface-hover: #1e201e;
+  --surface-sunken: #0a0b0a;
+  --bottle-plinth: #f5f3ee;
+  --border: #242523;
+  --border-hover: #3d3e3b;
+  --control-edge: #6f706b;
+  --mark: #f3efe6;
+  --mark-soft: color-mix(in oklab, #f3efe6 14%, #131413);
+  --chart-1: #4b94eb;
+  --chart-2: #eb6834;
+  --chart-3: #20b480;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #9085e9;
+  --chart-7: #9ca3af;
+  --chart-8: #5caeb3;
+  --chart-grid: #222321;
+  --chart-axis: #3d3e3b;
+  --elev-1: none;
+  background: #0a0b0a;
+  color: #f3efe6;
+}
+
+/* Reduced motion: drop movement, preserve opacity & colour cues */
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+  .fx-spotlight::before {
+    display: none;
+  }
+}

@@ -1,0 +1,267 @@
+/* Design System Satu NG (ui-satung) — Observatory + Corona tokens, Allo typeface, The Side galaxy.
+ * Self-hosted Allo variable font (ROND 0 sharp UI voice; ROND 100 brand moments). */
+
+@font-face {
+  font-family: "Allo";
+  src: url("/fonts/AlloVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Allo";
+  src: url("/fonts/Allo-Oblique.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* Palette ramps (static OKLCH steps) */
+  --gray-0: #ffffff;
+  --gray-50: #f5f5f7;
+  --gray-100: #e8e8ed;
+  --gray-200: #d2d2d7;
+  --gray-300: #aeaeb4;
+  --gray-400: #a1a1aa;
+  --gray-500: #86868b;
+  --gray-600: #6e6e73;
+  --gray-700: #48484e;
+  --gray-800: #27272a;
+  --gray-850: #1d1d1f;
+  --gray-900: #101012;
+  --gray-950: #09090b;
+
+  /* Seamless Studio Alabaster & Volcanic Obsidian base */
+  --ink: #111211;
+  --navy: #111211;
+  --slate: #625f58;
+  --steel: #807b72;
+  --mist: #d8d3c8;
+  --line: #e6e1d7;
+  --white: #f0ece3;
+  --apple: #f5f3ee;
+  --teal: #28686c;
+
+  /* Semantic roles */
+  --primary: var(--navy);
+  --on-primary: #ffffff;
+  --text: var(--ink);
+  --text-muted: var(--slate);
+  --surface: var(--white);
+  --surface-hover: #e7e1d5;
+  --surface-sunken: var(--apple);
+  --bottle-plinth: var(--apple);
+  --bottle-blend: multiply;
+  --border: var(--line);
+  --border-hover: var(--mist);
+  --control-edge: #86868b;
+  --focus: #af541c;
+  --scrim: rgba(0, 0, 0, 0.52);
+  --photo-matte: #f3f3f1;
+  --mark: var(--primary);
+  --mark-soft: color-mix(in oklab, var(--mark) 10%, var(--surface));
+
+  /* Semesta accent & galaxy roles */
+  --accent: #af541c;
+  --on-accent: #ffffff;
+  --galaxy-records: #3472be;
+  --galaxy-labs: #048568;
+  --galaxy-side: #5c49a0;
+  --mark-veil: 1;
+  --mark-deep: black 0%;
+  --mark-pale: white 50%;
+  --mark-deep-dl: 0;
+  --mark-pale-dl: 0.17;
+  --mark-blend: darken;
+  --glass: 88%;
+
+  /* Validated dataviz palette (fixed order, never cycled; 7th graphite, 8th teal) */
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #6250d6;
+  --chart-7: #606a74;
+  --chart-8: #28686c;
+  --chart-grid: #e8e8ed;
+  --chart-axis: #d2d2d7;
+
+  /* Single-hue --chart-1 heatmap magnitude ramp (all pairs >= 4.5:1) */
+  --heat-0: #f5f5f7;
+  --heat-0-ink: #6e6e73;
+  --heat-1: #ebf3fc;
+  --heat-1-ink: #1d1d1f;
+  --heat-2: #d1e3f8;
+  --heat-2-ink: #1d1d1f;
+  --heat-3: #a8ccf2;
+  --heat-3-ink: #1d1d1f;
+  --heat-4: #2468bc;
+  --heat-4-ink: #ffffff;
+  --heat-5: #17498a;
+  --heat-5-ink: #ffffff;
+
+  /* Status tokens (system state only, paired with icon and words) */
+  --success: #397247;
+  --warning: #845a0f;
+  --error: #a73447;
+  --info: #39688e;
+
+  /* Paper-lifted shadows (hairline contact + tucked negative spread, no cloud glow) */
+  --elev-1: 0 0 0 1px rgba(0, 0, 0, 0.025), 0 1px 2px -1px rgba(0, 0, 0, 0.08), 0 3px 8px -4px rgba(0, 0, 0, 0.07);
+  --elev-3: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.08), 0 14px 28px -14px rgba(0, 0, 0, 0.3);
+
+  /* Motion durations */
+  --dur-press: 160ms;
+  --dur-micro: 180ms;
+  --dur-anchored: 140ms;
+  --dur-anchored-out: 100ms;
+  --dur-overlay: 200ms;
+  --dur-overlay-out: 120ms;
+  --dur-drawer: 320ms;
+  --dur-drawer-out: 200ms;
+  --dur-swap: 160ms;
+  --dur-layout: 360ms;
+
+  /* Typography & layout constants — 100% Allo only, zero monospace */
+  --font-allo: "Allo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Allo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --h-control: 40px;
+  --h-control-sm: 32px;
+  --h-row: 36px;
+  --h-chip: 24px;
+
+  --radius-sm: 6px;
+  --radius-field: 12px;
+  --radius-card: 16px;
+  --radius-floating: 20px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-layout: cubic-bezier(0.4, 0, 0.2, 1);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #f5f5f7;
+    --navy: #f5f5f7;
+    --slate: #a1a1aa;
+    --steel: #8e8e93;
+    --mist: #3f3f46;
+    --line: #27272a;
+    --white: #101012;
+    --surface-hover: #1b1c1e;
+    --apple: #09090b;
+    --bottle-plinth: #f5f3ee;
+    --bottle-blend: normal;
+    --teal: #5caeb3;
+    --on-primary: #09090b;
+    --control-edge: #71717a;
+    --scrim: rgba(0, 0, 0, 0.76);
+    --photo-matte: #f1f1ef;
+    --accent: #d0733e;
+    --on-accent: #09090b;
+    --focus: #d0733e;
+    --galaxy-records: #5291e0;
+    --galaxy-labs: #11a783;
+    --galaxy-side: #7867c1;
+    --mark-deep: black 20%;
+    --mark-pale: white 35%;
+    --mark-deep-dl: -0.04;
+    --mark-pale-dl: 0.17;
+    --glass: 70%;
+    --chart-1: #3987e5;
+    --chart-2: #d95926;
+    --chart-3: #199e70;
+    --chart-4: #c98500;
+    --chart-5: #d55181;
+    --chart-6: #9085e9;
+    --chart-7: #9ca3af;
+    --chart-8: #5caeb3;
+    --chart-grid: #232326;
+    --chart-axis: #3f3f46;
+    --heat-0: #18181b;
+    --heat-0-ink: #a1a1aa;
+    --heat-1: #131d2c;
+    --heat-1-ink: #f5f5f7;
+    --heat-2: #182b45;
+    --heat-2-ink: #f5f5f7;
+    --heat-3: #1e3b63;
+    --heat-3-ink: #f5f5f7;
+    --heat-4: #4b94eb;
+    --heat-4-ink: #09090b;
+    --heat-5: #7cb3f4;
+    --heat-5-ink: #09090b;
+    --success: #86ba90;
+    --warning: #cca369;
+    --error: #e9818b;
+    --info: #85b0d6;
+    --elev-1: none;
+    --elev-3: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 32px -16px rgba(0, 0, 0, 0.75);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --ink: #f5f5f7;
+  --navy: #f5f5f7;
+  --slate: #a1a1aa;
+  --steel: #8e8e93;
+  --mist: #3f3f46;
+  --line: #27272a;
+  --white: #101012;
+  --surface-hover: #1b1c1e;
+  --apple: #09090b;
+  --bottle-plinth: #f5f3ee;
+  --bottle-blend: normal;
+  --teal: #5caeb3;
+  --on-primary: #09090b;
+  --control-edge: #71717a;
+  --scrim: rgba(0, 0, 0, 0.76);
+  --photo-matte: #f1f1ef;
+  --accent: #d0733e;
+  --on-accent: #09090b;
+  --focus: #d0733e;
+  --galaxy-records: #5291e0;
+  --galaxy-labs: #11a783;
+  --galaxy-side: #7867c1;
+  --mark-deep: black 20%;
+  --mark-pale: white 35%;
+  --mark-deep-dl: -0.04;
+  --mark-pale-dl: 0.17;
+  --glass: 70%;
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #c98500;
+  --chart-5: #d55181;
+  --chart-6: #9085e9;
+  --chart-7: #9ca3af;
+  --chart-8: #5caeb3;
+  --chart-grid: #232326;
+  --chart-axis: #3f3f46;
+  --heat-0: #18181b;
+  --heat-0-ink: #a1a1aa;
+  --heat-1: #131d2c;
+  --heat-1-ink: #f5f5f7;
+  --heat-2: #182b45;
+  --heat-2-ink: #f5f5f7;
+  --heat-3: #1e3b63;
+  --heat-3-ink: #f5f5f7;
+  --heat-4: #4b94eb;
+  --heat-4-ink: #09090b;
+  --heat-5: #7cb3f4;
+  --heat-5-ink: #09090b;
+  --success: #86ba90;
+  --warning: #cca369;
+  --error: #e9818b;
+  --info: #85b0d6;
+  --elev-1: none;
+  --elev-3: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 32px -16px rgba(0, 0, 0, 0.75);
+  color-scheme: dark;
+}
