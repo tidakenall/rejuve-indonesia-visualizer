@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import {
   AnimatePresence,
@@ -88,7 +88,7 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
   const bgX = useTransform(sx, [-0.5, 0.5], [24, -24]);
   const bgY = useTransform(sy, [-0.5, 0.5], [14, -14]);
 
-  const byId = new Map(menus.map((m) => [m.id, m]));
+  const byId = useMemo(() => new Map(menus.map((m) => [m.id, m])), [menus]);
   const total = HERO_WORLDS.length;
   const running = !paused && !hovered && !tabHidden && !reduced;
 
@@ -114,6 +114,7 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
   const world = HERO_WORLDS[idx];
   const prevWorld = prevIdx !== null ? HERO_WORLDS[prevIdx] : null;
   const activeMenu = byId.get(world.menuId) ?? menus[0];
+  if (!activeMenu) return null;
 
   const handleMove = (e: ReactPointerEvent<HTMLElement>) => {
     if (reduced || e.pointerType !== "mouse") return;

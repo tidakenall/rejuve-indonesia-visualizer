@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   BarChart3,
   Download,
-  FlaskConical,
   Leaf,
   Moon,
   Search,
@@ -15,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { BottlePhoto } from "@/components/ui/BottlePhoto";
+import type { ChapterId } from "@/components/VerticalTopbar";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { EASE_OUT } from "@/lib/constants";
 import { cx } from "@/lib/cx";
@@ -29,7 +29,7 @@ interface CommandPaletteProps {
   themeMode: ThemeMode;
   onSelectMenu: (menu: RejuveMenu) => void;
   onSelectIngredient: (ingredient: string) => void;
-  onSwitchTab: (tab: "menus" | "insights" | "lab", sub?: "mix" | "compare") => void;
+  onJumpChapter: (chapter: ChapterId) => void;
   onToggleTheme: () => void;
   onDownloadJson: () => void;
 }
@@ -42,7 +42,7 @@ type CommandEntry =
       id: string;
       label: string;
       hint: string;
-      icon: "lab" | "insights" | "theme" | "download" | "compare";
+      icon: "insights" | "theme" | "download" | "compare";
       run: () => void;
     };
 
@@ -54,20 +54,34 @@ export function CommandPalette({
   themeMode,
   onSelectMenu,
   onSelectIngredient,
-  onSwitchTab,
+  onJumpChapter,
   onToggleTheme,
   onDownloadJson,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
   const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     if (open) {
+      if (!triggerRef.current) {
+        triggerRef.current = document.activeElement as HTMLElement | null;
+      }
+      const mainEl = document.getElementById("main-shell");
+      if (mainEl) mainEl.setAttribute("inert", "");
       setQuery("");
       setActiveIndex(0);
       requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+      return () => {
+        mainEl?.removeAttribute("inert");
+      };
+    } else {
+      const mainEl = document.getElementById("main-shell");
+      if (mainEl) mainEl.removeAttribute("inert");
+      triggerRef.current?.focus({ preventScroll: true });
+      triggerRef.current = null;
     }
   }, [open]);
 
@@ -81,7 +95,7 @@ export function CommandPalette({
         label: "Compare bottles",
         hint: "Head-to-head",
         icon: "compare",
-        run: () => onSwitchTab("lab", "compare"),
+        run: () => onJumpChapter("compare"),
       },
       {
         kind: "action",
@@ -89,7 +103,7 @@ export function CommandPalette({
         label: "Open Botanical atlas",
         hint: "Observatory",
         icon: "insights",
-        run: () => onSwitchTab("insights"),
+        run: () => onJumpChapter("atlas"),
       },
       {
         kind: "action",
@@ -145,22 +159,25 @@ export function CommandPalette({
     );
 
     return [...matchedMenus, ...matchedIngredients, ...matchedActions];
-  }, [query, menus, ingredients, themeMode, onSwitchTab, onToggleTheme, onDownloadJson]);
+  }, [query, menus, ingredients, themeMode, onJumpChapter, onToggleTheme, onDownloadJson]);
 
   useEffect(() => {
     setActiveIndex(0);
   }, [query]);
 
-  const executeEntry = (entry: CommandEntry) => {
-    if (entry.kind === "menu") {
-      onSelectMenu(entry.menu);
-    } else if (entry.kind === "ingredient") {
-      onSelectIngredient(entry.stat.name);
-    } else {
-      entry.run();
-    }
-    onClose();
-  };
+  const executeEntry = useCallback(
+    (entry: CommandEntry) => {
+      if (entry.kind === "menu") {
+        onSelectMenu(entry.menu);
+      } else if (entry.kind === "ingredient") {
+        onSelectIngredient(entry.stat.name);
+      } else {
+        entry.run();
+      }
+      onClose();
+    },
+    [onSelectMenu, onSelectIngredient, onClose]
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -181,10 +198,9 @@ export function CommandPalette({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, results, activeIndex, onClose]);
+  }, [open, results, activeIndex, onClose, executeEntry]);
 
-  const renderActionIcon = (icon: "lab" | "insights" | "theme" | "download" | "compare") => {
-    if (icon === "lab") return <FlaskConical aria-hidden="true" className="h-4 w-4 text-muted" strokeWidth={1.75} />;
+  const renderActionIcon = (icon: "insights" | "theme" | "download" | "compare") => {
     if (icon === "insights") return <BarChart3 aria-hidden="true" className="h-4 w-4 text-muted" strokeWidth={1.75} />;
     if (icon === "download") return <Download aria-hidden="true" className="h-4 w-4 text-muted" strokeWidth={1.75} />;
     if (icon === "compare") return <Sparkles aria-hidden="true" className="h-4 w-4 text-muted" strokeWidth={1.75} />;

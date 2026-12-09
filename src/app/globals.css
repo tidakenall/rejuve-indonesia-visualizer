@@ -154,74 +154,6 @@
   text-wrap: balance;
 }
 
-.allo-outline-word {
-  font-family: var(--font-allo);
-  font-variation-settings: "ROND" 95;
-  font-weight: 848;
-  letter-spacing: -0.08em;
-  transition: letter-spacing 500ms var(--ease-out);
-  display: inline-block;
-}
-@media (hover: hover) and (pointer: fine) {
-  .allo-outline-word:hover {
-    letter-spacing: -0.03em;
-  }
-}
-
-/* Immutable ui-satung Mark ink tone calculation (theme.css lines 262-271) */
-.mark-ink {
-  --mark-deep-c: color-mix(in oklch, currentColor, var(--mark-deep, black 0%));
-  --mark-pale-c: color-mix(in oklch, currentColor, var(--mark-pale, white 50%));
-}
-.mark-ink path {
-  opacity: var(--mark-veil, 1);
-  mix-blend-mode: var(--mark-blend, darken);
-}
-@supports (color: oklch(from red l c h)) {
-  .mark-ink {
-    --mark-deep-c: oklch(from currentColor calc(l + var(--mark-deep-dl, 0)) calc(c * 1.05) h);
-    --mark-pale-c: oklch(from currentColor min(calc(l + var(--mark-pale-dl, 0.17)), 0.93) calc(c * 0.9) h);
-  }
-}
-
-/* Neutral pointer-following spotlight (ui-satung theme.css lines 208-217; fine pointers only, zero colour glow) */
-@property --fx-x {
-  syntax: "<length-percentage>";
-  inherits: true;
-  initial-value: 50%;
-}
-@property --fx-y {
-  syntax: "<length-percentage>";
-  inherits: true;
-  initial-value: 50%;
-}
-@property --fx-on {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-.fx-spotlight {
-  position: relative;
-  isolation: isolate;
-  transition: --fx-on var(--dur-overlay) ease, border-color var(--dur-swap) var(--ease-out);
-}
-.fx-spotlight::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(360px circle at var(--fx-x) var(--fx-y), var(--surface-sunken), transparent 70%);
-  opacity: var(--fx-on);
-}
-@media (hover: hover) and (pointer: fine) {
-  .fx-spotlight:hover {
-    --fx-on: 1;
-  }
-}
-
 /* Tactile press feedback (ui-satung: scale .97 on :active only, never hover) */
 .pressable {
   transition: background-color var(--dur-press) var(--ease-out),
@@ -232,17 +164,6 @@
 }
 .pressable:active:not(:disabled) {
   transform: scale(0.97);
-}
-
-/* Clean custom select (single Lucide chevron, zero native arrow) */
-.satung-select {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  background-image: none;
-}
-.satung-select::-ms-expand {
-  display: none;
 }
 
 /* Seamless borderless bottle cutout on warm studio alabaster (#F5F3EE) */
@@ -270,12 +191,6 @@
   flex-shrink: 0;
 }
 
-/* Galaxy tag tone="side" (Display.tsx line 44) */
-.tag-side {
-  background: color-mix(in oklab, var(--galaxy-side) 13%, var(--surface));
-  color: color-mix(in oklab, var(--galaxy-side) 72%, var(--text));
-}
-
 @keyframes spotlight-fill {
   from {
     transform: scaleX(0);
@@ -285,7 +200,7 @@
   }
 }
 
-/* Scoped Volcanic Obsidian surface variables for dark editorial chapters (Alchemy Lab) */
+/* Scoped Volcanic Obsidian surface variables for dark editorial chapters (Botanical Atlas) */
 .obsidian-chapter {
   --ink: #f3efe6;
   --navy: #f3efe6;
@@ -327,8 +242,5 @@
 @media (prefers-reduced-motion: reduce) {
   .pressable:active:not(:disabled) {
     transform: none;
-  }
-  .fx-spotlight::before {
-    display: none;
   }
 }

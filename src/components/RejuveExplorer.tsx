@@ -34,6 +34,7 @@ import { MenuDetailDialog } from "@/components/MenuDetailDialog";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { playSwitch, readSoundEnabled, setSoundEnabled } from "@/lib/sound";
 import {
+  CATEGORY_SHORT,
   EASE_OUT,
   PILLAR_COMPACT,
   SPOTLIGHT_MENU_IDS,
@@ -49,26 +50,16 @@ import type {
 
 type MenuViewMode = "gallery" | "index" | "matrix";
 
-const CATEGORY_SHORT: Record<string, string> = {
-  "Cold-Pressed Juice": "Juice",
-  "Cold-Pressed Elixirs": "Elixirs",
-  "Wellness SHOTs": "SHOTs",
-  Smoothies: "Smoothies",
-  "Plant-Based Milk": "Plant Milk",
-  "Cold-Pressed Coffee": "Coffee",
-  "Healthy Snacks": "Snacks",
-};
-
 interface RejuveExplorerProps {
   dataset: RejuveDataset;
 }
 
-/* Full 5-Chapter Awwwards Scrollytelling Next.js 15 App:
- * 01. Full-Viewport Obsidian Hero (4 Hasselblad macro liquid worlds + floating 3D bottle)
- * 02. Sticky Scroll-Driven Horizontal Bottle Runway (velocity-skew momentum)
- * 03. Warm Raw Travertine Collection (Gallery | Hover-Reveal Index | Spatial Canvas | Matrix)
- * 04. Dark Obsidian Botanical Alchemy Lab (60fps sloshing liquid vessel + Compare studio)
- * 05. Warm Travertine Botanical Atlas (Benefit Map, Donut, Bars, Heatmap, Sankey + Drag Physics) */
+/* Full 5-Chapter Editorial Next.js 15 App:
+ * 01. Full-Viewport Obsidian Hero (4 Hasselblad macro liquid worlds)
+ * 02. Twelve Raw Icons (full-bleed mineral exhibition + 3D wheel)
+ * 03. The Cold-Pressed Collection (Editorial Swiss grid | Hover-Reveal Index | Botanical Waves)
+ * 04. Compare Studio (60fps Harmonic Interference Astrolabe + Floating Bottle Duel)
+ * 05. Obsidian Botanical Atlas (Constellation | Gravity Field | Spectrum Bloom | Lineage River) */
 export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
   const reduced = usePrefersReducedMotion();
   const [mounted, setMounted] = useState(false);
@@ -103,13 +94,18 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
   const [onlyPhotos, setOnlyPhotos] = useState(false);
   const [sortField, setSortField] = useState<SortField>("featured");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
-  const hasInteractedFiltersRef = useRef(false);
 
   // Compare list (up to 3) & Quick Detail modal
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [detailMenuId, setDetailMenuId] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -414,7 +410,6 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
   ]);
 
   const resetAllFilters = useCallback(() => {
-    hasInteractedFiltersRef.current = true;
     setSearch("");
     setCategoryFilter("all");
     setStatusFilter("all");
@@ -448,8 +443,12 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
         prev.length > 0 ? [...prev] : ["asian-green", "firey-beat", "chocolate-high-almond"];
       while (base.length <= slotIdx) base.push("");
       base[slotIdx] = menuId ?? "";
-      return base.filter(Boolean);
+      return Array.from(new Set(base.filter(Boolean))).slice(0, 3);
     });
+  }, []);
+
+  const handleSetCompareIds = useCallback((ids: string[]) => {
+    setCompareIds(Array.from(new Set(ids.filter(Boolean))).slice(0, 3));
   }, []);
 
   const detailPool = useMemo(() => {
@@ -485,7 +484,6 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
   }, [dataset, showToast]);
 
   const handleApplyIngredientFilter = (ing: string) => {
-    hasInteractedFiltersRef.current = true;
     setIngredientFilter(ing);
     scrollToSection("collection");
   };
@@ -561,10 +559,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                     <input
                       type="text"
                       value={search}
-                      onChange={(e) => {
-                        hasInteractedFiltersRef.current = true;
-                        setSearch(e.target.value);
-                      }}
+                      onChange={(e) => setSearch(e.target.value)}
                       placeholder="Filter formula or botanical…"
                       aria-label="Filter collection by name or ingredient"
                       className="min-w-0 flex-1 bg-transparent text-xs font-semibold text-text outline-none placeholder:text-muted/70"
@@ -605,7 +600,6 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                     aria-pressed={categoryFilter === "all"}
                     onClick={() => {
                       playSwitch();
-                      hasInteractedFiltersRef.current = true;
                       setCategoryFilter("all");
                     }}
                     className={cx(
@@ -635,7 +629,6 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                         aria-pressed={active}
                         onClick={() => {
                           playSwitch();
-                          hasInteractedFiltersRef.current = true;
                           setCategoryFilter(active ? "all" : cat);
                         }}
                         className={cx(
@@ -789,20 +782,9 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                 <MatrixView
                   menus={filteredMenus}
                   pillars={dataset.benefit_pillars}
-                  onOpenDetail={(m) => setDetailMenuId(m.id)}
                 />
               ) : (
-                <CollectionEditorialView
-                  menus={sortedMenus}
-                  compareIds={compareIds}
-                  animateEntry={!hasInteractedFiltersRef.current}
-                  onOpenDetail={(m) => setDetailMenuId(m.id)}
-                  onToggleCompare={toggleCompare}
-                  onSelectIngredient={(canon) => {
-                    hasInteractedFiltersRef.current = true;
-                    setIngredientFilter(canon);
-                  }}
-                />
+                <CollectionEditorialView menus={sortedMenus} />
               )}
             </div>
           </section>
@@ -829,6 +811,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                 pillars={dataset.benefit_pillars}
                 compareIds={compareIds}
                 onSetSlot={handleSetCompareSlot}
+                onSetCompareIds={handleSetCompareIds}
                 onResetCompare={() => setCompareIds([])}
                 onOpenDetail={(m) => setDetailMenuId(m.id)}
               />
@@ -841,7 +824,6 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
             onOpenDetail={(m) => setDetailMenuId(m.id)}
             onFilterIngredient={handleApplyIngredientFilter}
             onFilterCategoryPillar={(cat, pillar) => {
-              hasInteractedFiltersRef.current = true;
               setCategoryFilter(cat);
               if (pillar) {
                 setBenefitFilter(pillar);
@@ -964,35 +946,17 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
           resultCount={sortedMenus.length}
           pillars={dataset.benefit_pillars}
           statusFilter={statusFilter}
-          onStatusChange={(v) => {
-            hasInteractedFiltersRef.current = true;
-            setStatusFilter(v);
-          }}
+          onStatusChange={setStatusFilter}
           benefitFilter={benefitFilter}
-          onBenefitChange={(v) => {
-            hasInteractedFiltersRef.current = true;
-            setBenefitFilter(v);
-          }}
+          onBenefitChange={setBenefitFilter}
           onlyPlant={onlyPlant}
-          onTogglePlant={() => {
-            hasInteractedFiltersRef.current = true;
-            setOnlyPlant((v) => !v);
-          }}
+          onTogglePlant={() => setOnlyPlant((v) => !v)}
           onlySpiced={onlySpiced}
-          onToggleSpiced={() => {
-            hasInteractedFiltersRef.current = true;
-            setOnlySpiced((v) => !v);
-          }}
+          onToggleSpiced={() => setOnlySpiced((v) => !v)}
           onlyProtein={onlyProtein}
-          onToggleProtein={() => {
-            hasInteractedFiltersRef.current = true;
-            setOnlyProtein((v) => !v);
-          }}
+          onToggleProtein={() => setOnlyProtein((v) => !v)}
           onlyPhotos={onlyPhotos}
-          onTogglePhotos={() => {
-            hasInteractedFiltersRef.current = true;
-            setOnlyPhotos((v) => !v);
-          }}
+          onTogglePhotos={() => setOnlyPhotos((v) => !v)}
           sortField={sortField}
           sortDir={sortDir}
           onSortFieldChange={(v) => {
@@ -1023,11 +987,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
           themeMode={themeMode}
           onSelectMenu={(m) => setDetailMenuId(m.id)}
           onSelectIngredient={handleApplyIngredientFilter}
-          onSwitchTab={(tab) => {
-            if (tab === "menus") scrollToSection("collection");
-            else if (tab === "insights") scrollToSection("atlas");
-            else scrollToSection("compare");
-          }}
+          onJumpChapter={scrollToSection}
           onToggleTheme={handleToggleLightDark}
           onDownloadJson={handleDownloadJson}
         />

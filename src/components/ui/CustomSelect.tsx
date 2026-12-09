@@ -47,9 +47,15 @@ export function CustomSelect({
   );
   const selected = options[selectedIndex] ?? options[0];
 
+  const focusIdxRef = useRef(selectedIndex);
+  focusIdxRef.current = focusIdx;
+
+  useEffect(() => {
+    if (open) setFocusIdx(selectedIndex);
+  }, [open, selectedIndex]);
+
   useEffect(() => {
     if (!open) return;
-    setFocusIdx(selectedIndex);
     const onDown = (e: MouseEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
         setOpen(false);
@@ -61,13 +67,13 @@ export function CustomSelect({
         setOpen(false);
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
-        setFocusIdx((i) => (i + 1) % options.length);
+        setFocusIdx((i) => (options.length > 0 ? (i + 1) % options.length : 0));
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        setFocusIdx((i) => (i - 1 + options.length) % options.length);
+        setFocusIdx((i) => (options.length > 0 ? (i - 1 + options.length) % options.length : 0));
       } else if (e.key === "Enter") {
         e.preventDefault();
-        const opt = options[focusIdx];
+        const opt = options[focusIdxRef.current];
         if (opt) {
           onChange(opt.value);
           setOpen(false);
@@ -80,7 +86,7 @@ export function CustomSelect({
       window.removeEventListener("mousedown", onDown);
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, selectedIndex, options, focusIdx, onChange]);
+  }, [open, options, onChange]);
 
   return (
     <div ref={wrapRef} className={cx("relative", className)}>

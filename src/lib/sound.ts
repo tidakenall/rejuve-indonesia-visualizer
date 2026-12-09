@@ -1,7 +1,7 @@
 "use client";
 
-/* Zero-asset procedural Web Audio API micro-sound synthesizer (opt-in via header toggle).
- * Crisp tactile feedback inspired by precision instruments: dial ticks, liquid drops, press chord. */
+/* Zero-asset procedural Web Audio API micro-sound synthesizer (opt-in via navigation toggle).
+ * Crisp tactile feedback inspired by precision instruments: dial ticks and mode switches. */
 const SOUND_KEY = "satung-rejuve-sound";
 
 let audioCtx: AudioContext | null = null;
@@ -74,43 +74,4 @@ export function playSwitch() {
   gain.connect(ctx.destination);
   osc.start(now);
   osc.stop(now + 0.042);
-}
-
-export function playDrop(stepIndex = 0) {
-  const ctx = getCtx();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const base = 340 + (stepIndex % 6) * 52;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(base, now);
-  osc.frequency.exponentialRampToValueAtTime(base * 1.72, now + 0.09);
-  gain.gain.setValueAtTime(0.07, now);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.14);
-}
-
-export function playPress() {
-  const ctx = getCtx();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const notes = [261.63, 329.63, 392.0, 523.25];
-  notes.forEach((freq, idx) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    const start = now + idx * 0.03;
-    osc.frequency.setValueAtTime(freq, start);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.036, start + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(start);
-    osc.stop(start + 0.45);
-  });
 }

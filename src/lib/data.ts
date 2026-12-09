@@ -2,7 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import type { MenuImageAsset, RejuveDataset } from "./types";
 
+let cachedDataset: RejuveDataset | null = null;
+
 export function loadRejuveDataset(): RejuveDataset {
+  if (cachedDataset) return cachedDataset;
+
   const root = process.cwd();
   const dataPath = path.join(root, "data", "rejuve_menu_verified_en.json");
   const manifestPath = path.join(root, "data", "rejuve_images_manifest.json");
@@ -17,7 +21,7 @@ export function loadRejuveDataset(): RejuveDataset {
     image: manifest[m.id] ?? null,
   }));
 
-  return {
+  cachedDataset = {
     ...dataset,
     metadata: {
       ...dataset.metadata,
@@ -25,4 +29,6 @@ export function loadRejuveDataset(): RejuveDataset {
     },
     menus,
   };
+
+  return cachedDataset;
 }

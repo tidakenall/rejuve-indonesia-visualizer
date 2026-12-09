@@ -14,15 +14,17 @@ import { CustomSelect, type CustomSelectOption } from "@/components/ui/CustomSel
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { EASE_OUT, PILLAR_COMPACT, UI_SPRING } from "@/lib/constants";
+import { drawClosedSpline, sampleClosedSpline } from "@/lib/spline";
 import { playSwitch, playTick } from "@/lib/sound";
 import { cx } from "@/lib/cx";
-import type { BenefitPillar, BenefitPillarKey, RejuveMenu } from "@/lib/types";
+import type { BenefitPillar, RejuveMenu } from "@/lib/types";
 
 interface CompareViewProps {
   allMenus: RejuveMenu[];
   pillars: BenefitPillar[];
   compareIds: string[];
   onSetSlot: (slotIndex: number, menuId: string | null) => void;
+  onSetCompareIds: (ids: string[]) => void;
   onResetCompare: () => void;
   onOpenDetail: (menu: RejuveMenu) => void;
 }
@@ -36,50 +38,6 @@ const DUEL_PRESETS: Array<{ label: string; ids: string[] }> = [
   { label: "Spiced Jamu Shots", ids: ["turmeric-ginger-shot", "galanga-ginger-shot", "celery-ginger-shot"] },
   { label: "Cacao & Protein", ids: ["chocolate-high-almond", "chocolate-high", "almond-milk"] },
 ];
-
-/* Closed smooth Catmull-Rom spline helper */
-function drawClosedSpline(ctx: CanvasRenderingContext2D, pts: Array<{ x: number; y: number }>) {
-  const n = pts.length;
-  if (n < 3) return;
-  ctx.beginPath();
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n];
-    const p1 = pts[i];
-    const p2 = pts[(i + 1) % n];
-    const p3 = pts[(i + 2) % n];
-    const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = p1.y + (p2.y - p0.y) / 6;
-    const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = p2.y - (p3.y - p1.y) / 6;
-    if (i === 0) ctx.moveTo(p1.x, p1.y);
-    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
-  }
-  ctx.closePath();
-}
-
-function sampleClosedSpline(pts: Array<{ x: number; y: number }>, u: number) {
-  const n = pts.length;
-  const wrapped = ((u % 1) + 1) % 1;
-  const segF = wrapped * n;
-  const i = Math.floor(segF) % n;
-  const t = segF - Math.floor(segF);
-
-  const p0 = pts[(i - 1 + n) % n];
-  const p1 = pts[i];
-  const p2 = pts[(i + 1) % n];
-  const p3 = pts[(i + 2) % n];
-
-  const cp1x = p1.x + (p2.x - p0.x) / 6;
-  const cp1y = p1.y + (p2.y - p0.y) / 6;
-  const cp2x = p2.x - (p3.x - p1.x) / 6;
-  const cp2y = p2.y - (p3.y - p1.y) / 6;
-  const mt = 1 - t;
-
-  return {
-    x: mt * mt * mt * p1.x + 3 * mt * mt * t * cp1x + 3 * mt * t * t * cp2x + t * t * t * p2.x,
-    y: mt * mt * mt * p1.y + 3 * mt * mt * t * cp1y + 3 * mt * t * t * cp2y + t * t * t * p2.y,
-  };
-}
 
 /* ============================================================================
  * 60FPS HARMONIC INTERFERENCE & POLAR MORPHING COMPARISON ASTROLABE
@@ -112,6 +70,7 @@ function CompareHarmonicCanvas({
   seriesRef.current = series;
   const axisRef = useRef(activeAxisIdx);
   axisRef.current = activeAxisIdx;
+  const drawRef = useRef<(() => void) | null>(null);
 
   const W = 680;
   const H = 480;
@@ -291,10 +250,18 @@ function CompareHarmonicCanvas({
       if (!reduced) raf = requestAnimationFrame(loop);
     };
 
+    drawRef.current = draw;
     draw();
     if (!reduced) raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      drawRef.current = null;
+    };
   }, [pillars, reduced]);
+
+  useEffect(() => {
+    if (reduced) drawRef.current?.();
+  }, [reduced, series, activeAxisIdx]);
 
   const handlePointer = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -346,6 +313,7 @@ export function CompareView({
   pillars,
   compareIds,
   onSetSlot,
+  onSetCompareIds,
   onResetCompare,
   onOpenDetail,
 }: CompareViewProps) {
@@ -401,29 +369,16 @@ export function CompareView({
     );
   }, [selectedMenus, hoveredAxisIdx, pillars]);
 
-  // Shared vs unique natural botanicals
-  const chemistryDiff = useMemo(() => {
-    if (selectedMenus.length < 2) {
-      return { shared: [] as string[], uniqueById: new Map<string, string[]>() };
-    }
+  // Shared natural botanicals across active formulas
+  const sharedBotanicals = useMemo(() => {
+    if (selectedMenus.length < 2) return [] as string[];
     const sets = selectedMenus.map((s) => new Set(s.menu.canonical_ingredients));
-    const shared = [...sets[0]].filter((ing) => sets.every((set) => set.has(ing)));
-    const sharedSet = new Set(shared);
-    const uniqueById = new Map<string, string[]>();
-    for (const s of selectedMenus) {
-      uniqueById.set(
-        s.menu.id,
-        s.menu.canonical_ingredients.filter((ing) => !sharedSet.has(ing))
-      );
-    }
-    return { shared, uniqueById };
+    return [...sets[0]].filter((ing) => sets.every((set) => set.has(ing)));
   }, [selectedMenus]);
 
   const applyPreset = (ids: string[]) => {
     playSwitch();
-    onSetSlot(0, ids[0] ?? null);
-    onSetSlot(1, ids[1] ?? null);
-    onSetSlot(2, ids[2] ?? null);
+    onSetCompareIds(ids);
   };
 
   const randomizeDuel = () => {
@@ -435,7 +390,7 @@ export function CompareView({
       const r = Math.floor(Math.random() * pool.length);
       picks.push(pool.splice(r, 1)[0]);
     }
-    picks.forEach((p, idx) => onSetSlot(idx, p.id));
+    onSetCompareIds(picks.map((p) => p.id));
   };
 
   const visiblePillars = useMemo(() => {
@@ -632,8 +587,8 @@ export function CompareView({
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="font-bold text-text">Shared botanicals:</span>
                 <span className="text-muted">
-                  {chemistryDiff.shared.length > 0
-                    ? chemistryDiff.shared.join(", ")
+                  {sharedBotanicals.length > 0
+                    ? sharedBotanicals.join(", ")
                     : "Distinct botanical compositions"}
                 </span>
               </div>

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpRight } from "lucide-react";
-import { PILLAR_COMPACT } from "@/lib/constants";
+import { PILLAR_COMPACT, PILLAR_HEX } from "@/lib/constants";
 import { playSwitch, playTick } from "@/lib/sound";
 import type { BenefitPillar, BenefitPillarKey, RejuveMenu } from "@/lib/types";
 import { cx } from "@/lib/cx";
@@ -11,21 +11,9 @@ import { cx } from "@/lib/cx";
 interface MatrixViewProps {
   menus: RejuveMenu[];
   pillars: BenefitPillar[];
-  onOpenDetail: (menu: RejuveMenu) => void;
 }
 
 type WaveSortKey = "total" | BenefitPillarKey;
-
-const PILLAR_HEX = [
-  "#4B94EB",
-  "#EB6834",
-  "#20B480",
-  "#EDA100",
-  "#E87BA4",
-  "#9085E9",
-  "#9CA3AF",
-  "#5CAEB3",
-];
 
 /* Build a smooth Catmull-Rom SVG spline across 8 benefit points (zero clunky rectangles!) */
 function buildWavePath(scores: number[], width: number, height: number): {
@@ -160,7 +148,7 @@ export function MatrixView({ menus, pillars }: MatrixViewProps) {
           const peakIdx =
             activeAxisIdx !== null
               ? activeAxisIdx
-              : scores.indexOf(Math.max(...scores));
+              : Math.max(0, scores.indexOf(Math.max(...scores)));
           const highlightColor = PILLAR_HEX[peakIdx % PILLAR_HEX.length];
           const activeVal =
             activeAxisIdx !== null ? scores[activeAxisIdx] : menu.total_benefit_score;

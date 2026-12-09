@@ -83,6 +83,9 @@ export function FilterSheet({
       const mainEl = document.getElementById("main-shell");
       if (mainEl) mainEl.setAttribute("inert", "");
       requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
+      return () => {
+        mainEl?.removeAttribute("inert");
+      };
     } else {
       const mainEl = document.getElementById("main-shell");
       if (mainEl) mainEl.removeAttribute("inert");

@@ -12,11 +12,6 @@ import type { BenefitPillarKey, RejuveMenu } from "@/lib/types";
 
 interface CollectionEditorialViewProps {
   menus: RejuveMenu[];
-  compareIds: string[];
-  animateEntry: boolean;
-  onOpenDetail: (menu: RejuveMenu) => void;
-  onToggleCompare: (id: string) => void;
-  onSelectIngredient?: (canonicalIngredient: string) => void;
 }
 
 const PILLAR_ORDER: BenefitPillarKey[] = [

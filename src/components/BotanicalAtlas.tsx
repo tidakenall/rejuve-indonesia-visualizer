@@ -20,11 +20,14 @@ import {
 import { MorphingRadar } from "@/components/charts/MorphingRadar";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import {
+  CATEGORY_SHORT,
   EASE_OUT,
   PILLAR_COLOR,
   PILLAR_COMPACT,
+  PILLAR_HEX,
   UI_SPRING,
 } from "@/lib/constants";
+import { drawClosedSpline, sampleClosedSpline } from "@/lib/spline";
 import { playSwitch, playTick } from "@/lib/sound";
 import { cx } from "@/lib/cx";
 import type {
@@ -44,17 +47,6 @@ const LENSES: Array<{ id: AtlasLens; label: string; icon: typeof Orbit }> = [
   { id: "lineage", label: "Lineage river", icon: GitBranch },
 ];
 
-const PILLAR_HEX = [
-  "#4B94EB",
-  "#EB6834",
-  "#20B480",
-  "#EDA100",
-  "#E87BA4",
-  "#9085E9",
-  "#9CA3AF",
-  "#5CAEB3",
-];
-
 const CATEGORY_HEX: Record<string, string> = {
   "Cold-Pressed Juice": "#20B480",
   "Cold-Pressed Elixirs": "#EB6834",
@@ -63,16 +55,6 @@ const CATEGORY_HEX: Record<string, string> = {
   "Plant-Based Milk": "#9085E9",
   "Cold-Pressed Coffee": "#C28E62",
   "Healthy Snacks": "#5CAEB3",
-};
-
-const CATEGORY_SHORT: Record<string, string> = {
-  "Cold-Pressed Juice": "Juice",
-  "Cold-Pressed Elixirs": "Elixirs",
-  "Wellness SHOTs": "SHOTs",
-  Smoothies: "Smoothies",
-  "Plant-Based Milk": "Plant Milk",
-  "Cold-Pressed Coffee": "Coffee",
-  "Healthy Snacks": "Snacks",
 };
 
 interface BotanicalAtlasProps {
@@ -103,58 +85,6 @@ interface SimEdge {
   to: string;
   weight: number;
   colorIndex: number;
-}
-
-/* Helper: Catmull-Rom closed smooth spline path on Canvas2D (zero sharp polygon edges) */
-function drawClosedSpline(ctx: CanvasRenderingContext2D, pts: Array<{ x: number; y: number }>) {
-  const n = pts.length;
-  if (n < 3) return;
-  ctx.beginPath();
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n];
-    const p1 = pts[i];
-    const p2 = pts[(i + 1) % n];
-    const p3 = pts[(i + 2) % n];
-    const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = p1.y + (p2.y - p0.y) / 6;
-    const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = p2.y - (p3.y - p1.y) / 6;
-    if (i === 0) ctx.moveTo(p1.x, p1.y);
-    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
-  }
-  ctx.closePath();
-}
-
-/* Helper: Evaluate point on closed Catmull-Rom spline for orbiting luminosity particles */
-function sampleClosedSpline(pts: Array<{ x: number; y: number }>, u: number) {
-  const n = pts.length;
-  const wrapped = ((u % 1) + 1) % 1;
-  const segF = wrapped * n;
-  const i = Math.floor(segF) % n;
-  const t = segF - Math.floor(segF);
-
-  const p0 = pts[(i - 1 + n) % n];
-  const p1 = pts[i];
-  const p2 = pts[(i + 1) % n];
-  const p3 = pts[(i + 2) % n];
-
-  const cp1x = p1.x + (p2.x - p0.x) / 6;
-  const cp1y = p1.y + (p2.y - p0.y) / 6;
-  const cp2x = p2.x - (p3.x - p1.x) / 6;
-  const cp2y = p2.y - (p3.y - p1.y) / 6;
-
-  const mt = 1 - t;
-  const x =
-    mt * mt * mt * p1.x +
-    3 * mt * mt * t * cp1x +
-    3 * mt * t * t * cp2x +
-    t * t * t * p2.x;
-  const y =
-    mt * mt * mt * p1.y +
-    3 * mt * mt * t * cp1y +
-    3 * mt * t * t * cp2y +
-    t * t * t * p2.y;
-  return { x, y };
 }
 
 /* ============================================================================
@@ -189,6 +119,7 @@ function ObsidianConstellationCanvas({
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
   const selectedRef = useRef<string>(selectedId);
   selectedRef.current = selectedId;
+  const drawRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -475,11 +406,19 @@ function ObsidianConstellationCanvas({
       if (!reduced) raf = requestAnimationFrame(tick);
     };
 
+    drawRef.current = renderFrame;
     renderFrame();
     if (!reduced) raf = requestAnimationFrame(tick);
 
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      drawRef.current = null;
+    };
   }, [topIngredients, pillars, strengthMap, reduced, resetTick]);
+
+  useEffect(() => {
+    if (reduced) drawRef.current?.();
+  }, [reduced, selectedId]);
 
   const toCanvasCoords = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -593,6 +532,7 @@ function DensityGravityCanvas({
   focusedRef.current = focusedId;
 
   const reticleRef = useRef<{ x: number; y: number }>({ x: 320, y: 220 });
+  const drawRef = useRef<(() => void) | null>(null);
 
   const W = 760;
   const H = 440;
@@ -778,10 +718,18 @@ function DensityGravityCanvas({
       if (!reduced) raf = requestAnimationFrame(loop);
     };
 
+    drawRef.current = draw;
     draw();
     if (!reduced) raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      drawRef.current = null;
+    };
   }, [bounds, reduced]);
+
+  useEffect(() => {
+    if (reduced) drawRef.current?.();
+  }, [reduced, menus, focusedId]);
 
   const handlePointer = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -856,6 +804,7 @@ function SpectrumAstrolabeCanvas({
   activeCatRef.current = activeCategory;
   const activePillarRef = useRef(activePillar);
   activePillarRef.current = activePillar;
+  const drawRef = useRef<(() => void) | null>(null);
 
   const W = 740;
   const H = 540;
@@ -1033,10 +982,18 @@ function SpectrumAstrolabeCanvas({
       if (!reduced) raf = requestAnimationFrame(loop);
     };
 
+    drawRef.current = draw;
     draw();
     if (!reduced) raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      drawRef.current = null;
+    };
   }, [pillars, reduced]);
+
+  useEffect(() => {
+    if (reduced) drawRef.current?.();
+  }, [reduced, activeCategory, activePillar, rows]);
 
   const handlePointer = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -1093,6 +1050,7 @@ function LineageRiverCanvas({
   const reduced = usePrefersReducedMotion();
   const activeRef = useRef(activeIngredient);
   activeRef.current = activeIngredient;
+  const drawRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1182,10 +1140,18 @@ function LineageRiverCanvas({
       if (!reduced) raf = requestAnimationFrame(loop);
     };
 
+    drawRef.current = draw;
     draw();
     if (!reduced) raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      drawRef.current = null;
+    };
   }, [ingredients, pillars, strengthMap, reduced]);
+
+  useEffect(() => {
+    if (reduced) drawRef.current?.();
+  }, [reduced, activeIngredient]);
 
   return (
     <canvas

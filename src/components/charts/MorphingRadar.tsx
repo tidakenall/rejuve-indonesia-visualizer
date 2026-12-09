@@ -5,7 +5,7 @@ import { useMorphArray } from "@/lib/useMorph";
 import { PILLAR_COLOR, PILLAR_COMPACT } from "@/lib/constants";
 import type { BenefitPillar, BenefitPillarKey, RejuveMenu } from "@/lib/types";
 
-export interface RadarSeries {
+interface RadarSeries {
   menu: RejuveMenu;
   color: string;
 }
