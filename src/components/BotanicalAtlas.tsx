@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import Link from "next/link";
@@ -457,27 +456,48 @@ function ObsidianConstellationCanvas({
     if (reduced) drawRef.current?.();
   }, [reduced, selectedId]);
 
-  const toCanvasCoords = (e: ReactMouseEvent<HTMLCanvasElement>) => {
+  const toCanvasCoords = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
     const rect = canvas.getBoundingClientRect();
     return {
-      x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * W,
-      y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * H,
+      x: ((clientX - rect.left) / Math.max(1, rect.width)) * W,
+      y: ((clientY - rect.top) / Math.max(1, rect.height)) * H,
     };
   };
 
-  const hitTest = (x: number, y: number): SimNode | null => {
+  const hitTest = (x: number, y: number, generous = false): SimNode | null => {
     const nodes = nodesRef.current;
-    const slop = compact ? 8 : 0;
+    const slopX = generous ? 14 : compact ? 10 : 2;
+    const slopY = generous ? 14 : compact ? 10 : 2;
     for (let i = nodes.length - 1; i >= 0; i--) {
       const n = nodes[i];
-      if (x >= n.x - n.w / 2 && x <= n.x + n.w / 2 && y >= n.y - n.h / 2 - slop && y <= n.y + n.h / 2 + slop) {
+      if (
+        x >= n.x - n.w / 2 - slopX &&
+        x <= n.x + n.w / 2 + slopX &&
+        y >= n.y - n.h / 2 - slopY &&
+        y <= n.y + n.h / 2 + slopY
+      ) {
         return n;
       }
     }
-    return null;
+    if (!generous) return null;
+    // Nearest-capsule fallback on touch so an approximate thumb tap always hits
+    let best: SimNode | null = null;
+    let bestDist = 42;
+    for (const n of nodes) {
+      const dx = Math.max(0, Math.abs(x - n.x) - n.w / 2);
+      const dy = Math.max(0, Math.abs(y - n.y) - n.h / 2);
+      const d = Math.hypot(dx, dy);
+      if (d < bestDist) {
+        bestDist = d;
+        best = n;
+      }
+    }
+    return best;
   };
+
+  const tapStartRef = useRef<{ x: number; y: number; t: number } | null>(null);
 
   const select = (hit: SimNode) => {
     playTick(hit.kind === "pillar" ? 1 : 3);
@@ -485,19 +505,36 @@ function ObsidianConstellationCanvas({
   };
 
   const handlePointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
-    const pt = toCanvasCoords(e);
-    const hit = hitTest(pt.x, pt.y);
+    if (e.pointerType !== "mouse") {
+      // Touch: never capture pointer or start dragging so native scroll & tap-up work 100% on iOS Safari / IG
+      tapStartRef.current = { x: e.clientX, y: e.clientY, t: Date.now() };
+      return;
+    }
+    const pt = toCanvasCoords(e.clientX, e.clientY);
+    const hit = hitTest(pt.x, pt.y, false);
     if (!hit) return;
-    // Touch selects on click, so a scroll that starts on a capsule doesn't change the panel
-    if (e.pointerType === "mouse") select(hit);
+    select(hit);
     if (reduced) return;
     dragIdRef.current = hit.id;
     dragOffsetRef.current = { dx: hit.x - pt.x, dy: hit.y - pt.y };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
+  const handlePointerUp = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    dragIdRef.current = null;
+    if (e.pointerType === "mouse" || !tapStartRef.current) return;
+    const start = tapStartRef.current;
+    tapStartRef.current = null;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 16 && Date.now() - start.t < 650) {
+      const pt = toCanvasCoords(e.clientX, e.clientY);
+      const hit = hitTest(pt.x, pt.y, true);
+      if (hit) select(hit);
+    }
+  };
+
   const handlePointerMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
-    const pt = toCanvasCoords(e);
+    if (e.pointerType !== "mouse") return;
+    const pt = toCanvasCoords(e.clientX, e.clientY);
     pointerRef.current = { x: pt.x, y: pt.y, active: true };
     if (dragIdRef.current) {
       const n = nodesRef.current.find((x) => x.id === dragIdRef.current);
@@ -507,17 +544,16 @@ function ObsidianConstellationCanvas({
       }
       return;
     }
-    if (e.pointerType !== "mouse") return;
-    const hit = hitTest(pt.x, pt.y);
+    const hit = hitTest(pt.x, pt.y, false);
     hoverIdRef.current = hit?.id ?? null;
   };
 
   return (
-    <div className="atlas-coord-grid relative overflow-hidden rounded-[28px] bg-[#101110] p-2 sm:p-3">
-      <div className="flex items-center justify-between gap-3 px-3 pt-1 pb-2 text-xs text-[#F5F3EE]/65">
+    <div className="atlas-coord-grid relative overflow-hidden rounded-[24px] bg-[#101110] p-2 sm:rounded-[28px] sm:p-3">
+      <div className="flex items-center justify-between gap-3 px-3 pt-1 pb-2 text-xs text-[#F5F3EE]/60">
         <span>
           <span className="pointer-coarse:hidden">Drag or flick any capsule to warp live filaments</span>
-          <span className="hidden pointer-coarse:inline">Tap a capsule to follow its links</span>
+          <span className="hidden pointer-coarse:inline">Tap any node</span>
         </span>
         <button
           type="button"
@@ -525,7 +561,7 @@ function ObsidianConstellationCanvas({
             playSwitch();
             setResetTick((n) => n + 1);
           }}
-          className="pressable inline-flex h-control-sm cursor-pointer shrink-0 items-center gap-1 rounded-pill bg-white/10 px-3 font-bold whitespace-nowrap text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
+          className="pressable inline-flex h-control-sm shrink-0 cursor-pointer items-center gap-1 rounded-pill bg-white/10 px-3 font-bold whitespace-nowrap text-[#F5F3EE] pointer-coarse:hidden [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
         >
           <RotateCcw aria-hidden="true" className="h-3 w-3" strokeWidth={2} />
           <span>Reset orbit</span>
@@ -536,17 +572,10 @@ function ObsidianConstellationCanvas({
         ref={canvasRef}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={() => {
-          dragIdRef.current = null;
-        }}
-        onClick={(e) => {
-          if ((e.nativeEvent as globalThis.PointerEvent).pointerType === "mouse") return;
-          const pt = toCanvasCoords(e);
-          const hit = hitTest(pt.x, pt.y);
-          if (hit) select(hit);
-        }}
+        onPointerUp={handlePointerUp}
         onPointerCancel={() => {
           dragIdRef.current = null;
+          tapStartRef.current = null;
         }}
         onPointerLeave={() => {
           dragIdRef.current = null;
@@ -556,7 +585,7 @@ function ObsidianConstellationCanvas({
         role="img"
         aria-label="Interactive obsidian botanical force-physics constellation"
         style={{ aspectRatio: `${W} / ${H}` }}
-        className="block w-full cursor-grab touch-pan-y active:cursor-grabbing"
+        className="block w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
       />
     </div>
   );
@@ -792,15 +821,17 @@ function DensityGravityCanvas({
     if (reduced) drawRef.current?.();
   }, [reduced, menus, focusedId]);
 
-  const handlePointer = (e: ReactMouseEvent<HTMLCanvasElement>) => {
+  const tapStartRef = useRef<{ x: number; y: number; t: number } | null>(null);
+
+  const pickAt = (clientX: number, clientY: number, generous: boolean) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const mx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * W;
-    const my = ((e.clientY - rect.top) / Math.max(1, rect.height)) * H;
+    const mx = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+    const my = ((clientY - rect.top) / Math.max(1, rect.height)) * H;
 
     let bestId: string | null = null;
-    let bestD = compact ? 48 : 75;
+    let bestD = generous ? 92 : compact ? 58 : 75;
     for (const m of menus) {
       const p = project(m);
       const d = Math.hypot(p.x - mx, p.y - my);
@@ -818,12 +849,32 @@ function DensityGravityCanvas({
   return (
     <canvas
       ref={canvasRef}
-      onPointerMove={handlePointer}
-      onClick={handlePointer}
+      onPointerDown={(e) => {
+        if (e.pointerType === "mouse") {
+          pickAt(e.clientX, e.clientY, false);
+          return;
+        }
+        tapStartRef.current = { x: e.clientX, y: e.clientY, t: Date.now() };
+      }}
+      onPointerUp={(e) => {
+        if (e.pointerType === "mouse" || !tapStartRef.current) return;
+        const start = tapStartRef.current;
+        tapStartRef.current = null;
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 16 && Date.now() - start.t < 650) {
+          pickAt(e.clientX, e.clientY, true);
+        }
+      }}
+      onPointerCancel={() => {
+        tapStartRef.current = null;
+      }}
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
+        pickAt(e.clientX, e.clientY, false);
+      }}
       role="img"
       aria-label="Interactive 60fps gravity topography density field"
       style={{ aspectRatio: `${W} / ${H}` }}
-      className="block w-full cursor-crosshair touch-pan-y"
+      className="block w-full cursor-crosshair touch-pan-y select-none"
     />
   );
 }
@@ -1055,14 +1106,16 @@ function SpectrumAstrolabeCanvas({
     if (reduced) drawRef.current?.();
   }, [reduced, activeCategory, activePillar, rows]);
 
-  const handlePointer = (e: ReactMouseEvent<HTMLCanvasElement>) => {
+  const tapStartRef = useRef<{ x: number; y: number; t: number } | null>(null);
+
+  const pickAt = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const mx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * W;
-    const my = ((e.clientY - rect.top) / Math.max(1, rect.height)) * H;
+    const mx = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+    const my = ((clientY - rect.top) / Math.max(1, rect.height)) * H;
     const dist = Math.hypot(mx - cx, my - cy);
-    if (dist < 28) return;
+    if (dist < 14) return;
 
     let angle = Math.atan2(my - cy, mx - cx) + Math.PI / 2;
     if (angle < 0) angle += Math.PI * 2;
@@ -1075,22 +1128,42 @@ function SpectrumAstrolabeCanvas({
   };
 
   return (
-    <div className="atlas-coord-grid relative overflow-hidden rounded-[28px] bg-[#101110] px-2 py-4 sm:p-4">
-      <div className="flex items-center justify-between gap-3 px-3 pb-2 text-xs text-[#F5F3EE]/65 sm:px-2 sm:pb-1">
+    <div className="atlas-coord-grid relative overflow-hidden rounded-[24px] bg-[#101110] px-2 py-3.5 sm:rounded-[28px] sm:p-4">
+      <div className="flex items-center justify-between gap-3 px-3 pb-1.5 text-xs text-[#F5F3EE]/60 sm:px-2 sm:pb-1">
         <span>
           <span className="pointer-coarse:hidden">Sweep around the astrolabe to inspect each benefit axis</span>
-          <span className="hidden pointer-coarse:inline">Tap an axis to inspect it</span>
+          <span className="hidden pointer-coarse:inline">Tap an axis</span>
         </span>
         <span className="text-right font-bold text-[#F5F3EE]/75">{activeCategory}</span>
       </div>
       <canvas
         ref={canvasRef}
-        onPointerMove={handlePointer}
-        onClick={handlePointer}
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse") {
+            pickAt(e.clientX, e.clientY);
+            return;
+          }
+          tapStartRef.current = { x: e.clientX, y: e.clientY, t: Date.now() };
+        }}
+        onPointerUp={(e) => {
+          if (e.pointerType === "mouse" || !tapStartRef.current) return;
+          const start = tapStartRef.current;
+          tapStartRef.current = null;
+          if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 16 && Date.now() - start.t < 650) {
+            pickAt(e.clientX, e.clientY);
+          }
+        }}
+        onPointerCancel={() => {
+          tapStartRef.current = null;
+        }}
+        onPointerMove={(e) => {
+          if (e.pointerType !== "mouse") return;
+          pickAt(e.clientX, e.clientY);
+        }}
         role="img"
         aria-label="Interactive 60fps polar botanical spectrum astrolabe"
         style={{ aspectRatio: `${W} / ${H}` }}
-        className="block w-full cursor-pointer touch-pan-y"
+        className="block w-full cursor-pointer touch-pan-y select-none"
       />
     </div>
   );
@@ -1448,11 +1521,11 @@ export function BotanicalAtlas({
         {/* Monumental Observatory Header + 4-Lens Architectural Switcher */}
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="grid gap-2">
-            <h2 className="allo-display text-[clamp(38px,5.8vw,84px)] leading-[0.9] font-black tracking-[-0.045em] text-[#F5F3EE]">
+            <h2 className="allo-display text-[clamp(32px,5.8vw,84px)] leading-[0.92] font-black tracking-[-0.045em] text-[#F5F3EE]">
               Botanical{" "}
               <span className="font-normal italic text-[#F5F3EE]/52">atlas</span>
             </h2>
-            <p className="max-w-[46ch] text-sm text-[#F5F3EE]/62">
+            <p className="hidden max-w-[46ch] text-sm text-[#F5F3EE]/62 sm:block">
               {dataset.menus.length} verified formulas mapped across{" "}
               {dataset.metadata.unique_ingredients_tracked} natural ingredients and 8 benefit pillars.
             </p>
@@ -1573,7 +1646,7 @@ export function BotanicalAtlas({
                         className="pressable group flex min-w-0 cursor-pointer items-center gap-2.5 rounded-[16px] bg-[#191B19] p-2.5 text-left transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#232623]"
                       >
                         {m.image ? (
-                          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-[10px] bg-[#F5F3EE] p-0.5">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-white/[0.06] p-1">
                             <img
                               src={m.image.local_path}
                               alt=""
@@ -1705,7 +1778,7 @@ export function BotanicalAtlas({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 items-center gap-2 rounded-[22px] bg-[#ECE7DD] p-3.5 sm:grid-cols-2 sm:gap-3 sm:p-4">
+                  <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-2 sm:gap-3 sm:rounded-[22px] sm:bg-[#ECE7DD] sm:p-4">
                     <div className="mx-auto flex aspect-square items-center justify-center max-sm:h-32">
                       <AnimatePresence mode="wait" initial={false}>
                         {densityMenu.image ? (
@@ -1829,7 +1902,7 @@ export function BotanicalAtlas({
                   </div>
 
                   {activeSpectrumSummary.champ && (
-                    <div className="flex items-center gap-4 rounded-[22px] bg-[#ECE7DD] p-4">
+                    <div className="flex items-center gap-4 border-t border-[#111211]/10 pt-4 sm:rounded-[22px] sm:border-0 sm:bg-[#ECE7DD] sm:p-4">
                       {activeSpectrumSummary.champ.image ? (
                         <img
                           src={activeSpectrumSummary.champ.image.local_path}
@@ -1990,7 +2063,7 @@ export function BotanicalAtlas({
                       className="pressable flex min-w-0 cursor-pointer items-center gap-3 rounded-[16px] bg-[#181A18] p-2.5 text-left [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#232623]"
                     >
                       {m.image ? (
-                        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-[10px] bg-[#F5F3EE] p-0.5">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-white/[0.06] p-1">
                           <img
                             src={m.image.local_path}
                             alt=""

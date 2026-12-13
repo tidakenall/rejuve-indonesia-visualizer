@@ -147,18 +147,18 @@ export function TwelveIconsStage({
       className="relative flex min-h-[82svh] w-full flex-col justify-between overflow-hidden text-[#111211] sm:min-h-[100svh]"
     >
       {/* TOP BAR: Edge-Pinned Minimal Swiss Controls (ViV + SANTAL inspired — zero boxes) */}
-      <div className="relative z-20 flex w-full flex-wrap items-center justify-between gap-3 px-5 pt-8 sm:gap-4 sm:px-10 rail:px-18 bar:pt-[calc(82px_+_var(--safe-t))]">
-        <div className="flex items-baseline gap-4">
-          <h2 className="allo-display text-lg font-black tracking-tight text-[#111211] sm:text-xl">
+      <div className="relative z-20 flex w-full items-center justify-between gap-2.5 px-5 pt-8 sm:flex-wrap sm:gap-4 sm:px-10 rail:px-18 bar:pt-[calc(76px_+_var(--safe-t))]">
+        <div className="flex min-w-0 items-baseline gap-2.5 sm:gap-4">
+          <h2 className="allo-display truncate text-base font-black tracking-tight text-[#111211] sm:text-xl">
             Twelve raw{" "}
             <span className="font-normal italic text-[#111211]/55">icons</span>
           </h2>
-          <span className="text-xs font-bold text-[#111211]/65">
-            {String(safeIdx + 1).padStart(2, "0")} / {total}
+          <span className="shrink-0 text-xs font-bold text-[#111211]/60">
+            {String(safeIdx + 1).padStart(2, "0")}/{total}
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-5 max-sm:w-full">
+        <div className="flex shrink-0 items-center gap-4 sm:gap-5">
           {/* Pure typographic mode switcher */}
           <div
             role="radiogroup"
@@ -183,7 +183,7 @@ export function TwelveIconsStage({
                     setMode(m);
                   }}
                   className={cx(
-                    "pressable relative h-control-sm cursor-pointer rounded-pill px-4 text-xs font-bold transition-colors",
+                    "pressable relative h-8 cursor-pointer rounded-pill px-3 text-xs font-bold whitespace-nowrap transition-colors sm:h-control-sm sm:px-4",
                     isActive
                       ? "text-[#F5F3EE]"
                       : "text-[#111211]/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#111211]"
@@ -196,7 +196,15 @@ export function TwelveIconsStage({
                       className="absolute inset-0 rounded-pill bg-[#111211]"
                     />
                   )}
-                  <span className="relative">{label}</span>
+                  <span className="relative">
+                    {m === "wheel" ? (
+                      <>
+                        <span className="hidden sm:inline">3D </span>Wheel
+                      </>
+                    ) : (
+                      label
+                    )}
+                  </span>
                 </button>
               );
             })}
@@ -205,7 +213,7 @@ export function TwelveIconsStage({
           <button
             type="button"
             onClick={onSkipToCatalog}
-            className="pressable inline-flex h-control cursor-pointer items-center gap-1.5 text-xs font-bold text-[#111211]/65 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#111211]"
+            className="pressable hidden h-control cursor-pointer items-center gap-1.5 text-xs font-bold text-[#111211]/65 sm:inline-flex [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#111211]"
           >
             <span>All 76</span>
             <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
@@ -308,7 +316,7 @@ export function TwelveIconsStage({
                           rotate: bottleRotate,
                         }
                   }
-                  className="relative flex h-[280px] w-full max-w-[440px] cursor-pointer items-center justify-center bg-transparent mix-blend-multiply sm:h-[420px] lg:h-[490px]"
+                  className="relative flex h-[240px] w-full max-w-[440px] cursor-pointer items-center justify-center bg-transparent sm:h-[420px] lg:h-[490px]"
                 >
                   <AnimatePresence mode="wait" initial={false}>
                     {active.image && (
@@ -320,11 +328,11 @@ export function TwelveIconsStage({
                         height={800}
                         loading="eager"
                         draggable={false}
-                        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.92 }}
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.94 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={reduced ? { opacity: 0 } : { opacity: 0, y: -22, scale: 0.94 }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, y: -18, scale: 0.95 }}
                         transition={{ duration: 0.34, ease: EASE_OUT }}
-                        className="h-full w-full object-contain brightness-[1.06] contrast-[1.06]"
+                        className="h-full w-full object-contain"
                       />
                     )}
                   </AnimatePresence>
@@ -332,7 +340,7 @@ export function TwelveIconsStage({
               </div>
 
               {/* RIGHT: AUGE-Style Editorial Manifesto + Ingredients + Direct Actions */}
-              <div className="order-3 grid content-center gap-5 lg:justify-items-end lg:text-right">
+              <div className="order-3 grid content-center gap-4 lg:justify-items-end lg:text-right">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={`right-spec-${active.id}`}
@@ -340,19 +348,19 @@ export function TwelveIconsStage({
                     animate={{ opacity: 1, y: 0 }}
                     exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
                     transition={{ duration: 0.28, ease: EASE_OUT }}
-                    className="grid gap-4 lg:justify-items-end"
+                    className="grid gap-3.5 lg:justify-items-end"
                   >
-                    <p className="max-w-[34ch] text-base leading-relaxed font-medium text-[#111211]/78">
+                    <p className="hidden max-w-[34ch] text-base leading-relaxed font-medium text-[#111211]/78 sm:block">
                       {active.benefit_summary}
                     </p>
 
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[#111211]/55 lg:justify-end">
+                    <div className="hidden flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[#111211]/55 sm:flex lg:justify-end">
                       {active.ingredients.map((ing) => (
                         <span key={ing}>{ing}</span>
                       ))}
                     </div>
 
-                    <div className="flex items-center gap-3 pt-1 max-sm:w-full max-sm:*:flex-1 max-sm:*:justify-center">
+                    <div className="flex items-center gap-2.5 pt-0.5 max-sm:w-full max-sm:*:flex-1 max-sm:*:justify-center sm:gap-3 sm:pt-1">
                       <button
                         type="button"
                         onClick={() => onOpenDetail(active)}
@@ -362,9 +370,9 @@ export function TwelveIconsStage({
                       </button>
                       <Link
                         href={`/drink/${active.id}`}
-                        className="pressable inline-flex h-11 items-center gap-2 rounded-pill bg-[#111211] px-6 text-xs font-bold text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90"
+                        className="pressable inline-flex h-11 items-center gap-2 rounded-pill bg-[#111211] px-5 text-xs font-bold text-[#F5F3EE] sm:px-6 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90"
                       >
-                        <span>Open dossier</span>
+                        <span>Full page</span>
                         <ArrowUpRight aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
                       </Link>
                     </div>
@@ -374,22 +382,20 @@ export function TwelveIconsStage({
             </div>
           </div>
 
-          {/* BOTTOM FULL-WIDTH MAGNETIC 12-BOTTLE ARCHITECTURAL GALLERY LINEUP (ZERO BOXES!) */}
-          <div className="relative w-full px-5 pt-4 pb-8 sm:px-10 sm:pt-0 rail:px-18">
+          {/* BOTTOM FULL-WIDTH MAGNETIC 12-BOTTLE ARCHITECTURAL GALLERY LINEUP (TRUE TRANSPARENCY!) */}
+          <div className="relative w-full px-5 pt-2 pb-6 sm:px-10 sm:pt-0 sm:pb-8 rail:px-18">
             <div
               onPointerMove={handleLineupMove}
               onPointerLeave={() => setHoverLineIdx(null)}
-              style={{ backgroundColor: wallBg }}
-              className="mx-auto max-w-[1380px] border-b border-[#111211]/15 pb-3 max-sm:-mx-5 max-sm:scroll-strip max-sm:items-end max-sm:gap-2 max-sm:px-5 max-sm:pt-5 sm:grid sm:grid-cols-12 sm:items-end sm:gap-2"
+              className="mx-auto max-w-[1380px] border-b border-[#111211]/15 pb-3 max-sm:-mx-5 max-sm:scroll-strip max-sm:items-end max-sm:gap-2 max-sm:px-5 max-sm:pt-4 max-sm:pr-10 max-sm:scroll-fade-x sm:grid sm:grid-cols-12 sm:items-end sm:gap-2"
             >
               {menus.map((menu, i) => {
                 const isSelected = i === safeIdx;
-                // Continuous Gaussian dock wave magnification across all 12 free-floating bottles
                 const focusPos = hoverLineIdx !== null ? hoverLineIdx : safeIdx;
                 const dist = Math.abs(i - focusPos);
                 const wave = reduced ? 0 : Math.exp(-(dist * dist) / 2.2);
-                const scale = phone ? (isSelected ? 1.16 : 0.96) : 1 + wave * 0.42;
-                const liftY = phone ? (isSelected ? -6 : 0) : -(wave * 18);
+                const scale = phone ? (isSelected ? 1.14 : 0.94) : 1 + wave * 0.42;
+                const liftY = phone ? (isSelected ? -5 : 0) : -(wave * 18);
 
                 return (
                   <motion.button
@@ -403,7 +409,6 @@ export function TwelveIconsStage({
                       else selectIndex(i);
                     }}
                     onFocus={(e) => {
-                      // Keyboard only: a tap focuses before it clicks, which made the first tap open the drink
                       if (e.currentTarget.matches(":focus-visible")) selectIndex(i, false);
                     }}
                     aria-label={`${menu.name} (${i + 1} of ${total})`}
@@ -411,14 +416,14 @@ export function TwelveIconsStage({
                     animate={{
                       scale: reduced ? (isSelected ? 1.1 : 1) : scale,
                       y: reduced ? (isSelected ? -4 : 0) : liftY,
-                      opacity: isSelected ? 1 : phone ? 0.54 : 0.48 + wave * 0.48,
+                      opacity: isSelected ? 1 : phone ? 0.5 : 0.48 + wave * 0.48,
                     }}
                     transition={
                       reduced
                         ? { duration: 0.1 }
                         : { type: "spring", stiffness: 360, damping: 28, mass: 0.6 }
                     }
-                    className="group relative flex origin-bottom shrink-0 cursor-pointer flex-col items-center mix-blend-multiply focus-visible:outline-none max-sm:w-[54px]"
+                    className="group relative flex origin-bottom shrink-0 cursor-pointer flex-col items-center focus-visible:outline-none max-sm:w-[50px]"
                   >
                     {menu.image && (
                       <img
@@ -428,14 +433,14 @@ export function TwelveIconsStage({
                         height={240}
                         loading="eager"
                         draggable={false}
-                        className="h-[68px] w-full object-contain brightness-[1.06] contrast-[1.06] sm:h-[112px]"
+                        className="h-[62px] w-full object-contain sm:h-[112px]"
                       />
                     )}
                     {phone && (
                       <span
                         aria-hidden="true"
                         className={cx(
-                          "mt-1.5 h-[2.5px] w-5 rounded-pill transition-opacity duration-200",
+                          "mt-1.5 h-[2.5px] w-4 rounded-pill transition-opacity duration-200",
                           isSelected ? "bg-[#111211] opacity-100" : "opacity-0"
                         )}
                       />
@@ -445,8 +450,8 @@ export function TwelveIconsStage({
               })}
             </div>
 
-            {/* Razor-clean 1px hairline floor readout beneath the 12 standing bottles */}
-            <div className="mx-auto mt-3 flex max-w-[1380px] items-center justify-between gap-4 text-xs">
+            {/* Razor-clean 1px hairline floor readout beneath the 12 standing bottles (hidden on mobile for clean calm) */}
+            <div className="mx-auto mt-3 hidden max-w-[1380px] items-center justify-between gap-4 text-xs sm:flex">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -532,7 +537,7 @@ export function TwelveIconsStage({
                       ? { duration: 0.12 }
                       : { type: "spring", stiffness: 260, damping: 28, mass: 0.75 }
                   }
-                  className="absolute flex w-[210px] cursor-pointer flex-col items-center bg-transparent mix-blend-multiply sm:w-[330px]"
+                  className="absolute flex w-[210px] cursor-pointer flex-col items-center bg-transparent sm:w-[330px]"
                 >
                   {menu.image && (
                     <img
@@ -541,7 +546,7 @@ export function TwelveIconsStage({
                       width={800}
                       height={800}
                       draggable={false}
-                      className="h-[265px] w-[210px] object-contain brightness-[1.06] contrast-[1.06] sm:h-[360px] sm:w-[360px]"
+                      className="h-[265px] w-[210px] object-contain sm:h-[360px] sm:w-[360px]"
                     />
                   )}
                 </motion.button>

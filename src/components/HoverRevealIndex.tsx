@@ -62,7 +62,7 @@ export function HoverRevealIndex({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.84 }}
               transition={{ duration: 0.18, ease: EASE_OUT }}
-              className="pointer-events-none fixed top-0 left-0 z-50 hidden translate-x-7 -translate-y-1/2 overflow-hidden rounded-[22px] bg-[#F5F3EE] p-3 shadow-[0_28px_54px_-16px_rgba(0,0,0,0.28)] lg:block"
+              className="pointer-events-none fixed top-0 left-0 z-50 hidden translate-x-7 -translate-y-1/2 overflow-hidden rounded-[22px] border border-border bg-surface p-3 shadow-floating lg:block"
             >
               <img
                 src={hoveredMenu.image.local_path}
@@ -71,7 +71,7 @@ export function HoverRevealIndex({
                 height={640}
                 className="bottle-cutout h-[230px] w-[230px] object-contain"
               />
-              <div className="mt-1 flex items-baseline justify-between gap-2 px-1 text-xs font-bold text-[#111211]">
+              <div className="mt-1 flex items-baseline justify-between gap-2 px-1 text-xs font-bold text-text">
                 <span className="truncate">{hoveredMenu.name}</span>
                 <span className="shrink-0 opacity-60">
                   {hoveredMenu.calories_250ml !== null ? `${hoveredMenu.calories_250ml} kcal` : ""}

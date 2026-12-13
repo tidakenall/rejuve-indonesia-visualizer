@@ -223,12 +223,12 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
               </span>
             </div>
 
-            <p className="max-w-[46ch] text-sm leading-relaxed text-[#F5F3EE]/82 sm:text-lg [@media(max-height:500px)]:line-clamp-2 [@media(max-height:500px)]:text-xs">
+            <p className="max-w-[46ch] text-sm leading-relaxed text-[#F5F3EE]/80 max-sm:line-clamp-2 sm:text-lg [@media(max-height:500px)]:line-clamp-2 [@media(max-height:500px)]:text-xs">
               {activeMenu.benefit_summary}
             </p>
 
-            {/* Plain typographic ingredient readout */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#F5F3EE]/75 sm:gap-x-5 sm:text-sm [@media(max-height:500px)]:hidden">
+            {/* Plain typographic ingredient readout (desktop/tablet only for cleaner mobile hero) */}
+            <div className="hidden flex-wrap items-center gap-x-5 gap-y-1 text-sm font-medium text-[#F5F3EE]/75 sm:flex [@media(max-height:500px)]:hidden">
               {activeMenu.ingredients.map((ing) => (
                 <span key={ing}>{ing}</span>
               ))}

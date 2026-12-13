@@ -104,12 +104,11 @@ export function CollectionEditorialView({ menus }: CollectionEditorialViewProps)
                 }}
                 className="group relative flex min-w-0 flex-col"
               >
-                {/* Unified Equal-Proportion Studio Bay (strictly overflow-hidden: ZERO shadow bleed!) */}
+                {/* Unified Equal-Proportion Studio Bay — true transparent bottles directly on calm surface! */}
                 <Link
                   href={`/drink/${menu.id}`}
                   aria-label={`Explore ${menu.name}`}
-                  style={touch ? { backgroundColor: curtainBg } : undefined}
-                  className="relative flex aspect-[4/4.35] w-full items-center justify-center overflow-hidden rounded-[20px] bg-bottle-plinth sm:aspect-[4/4.2] sm:rounded-[22px]"
+                  className="relative flex aspect-[4/4.2] w-full items-center justify-center overflow-hidden rounded-[20px] bg-bottle-plinth sm:rounded-[22px]"
                 >
                   {/* Contained bottom-up clip-path mineral pigment curtain (revealed cleanly on desktop hover) */}
                   {!touch && (
@@ -129,7 +128,7 @@ export function CollectionEditorialView({ menus }: CollectionEditorialViewProps)
                     />
                   )}
 
-                  {/* Contained cropped monumental Allo title sliding smoothly behind bottle on hover */}
+                  {/* Contained cropped monumental Allo title sliding smoothly behind bottle on desktop hover */}
                   <motion.span
                     aria-hidden="true"
                     initial={false}
@@ -145,11 +144,11 @@ export function CollectionEditorialView({ menus }: CollectionEditorialViewProps)
                     {menu.name}
                   </motion.span>
 
-                  {/* Unified-Scale Floating Cutout Bottle (identical scale across every bay, zero white box seam) */}
+                  {/* True transparent cutout bottle (zero white box, zero blend hack!) */}
                   {menu.image && (
                     <div
                       className={cx(
-                        "relative flex h-[70%] w-[72%] -translate-y-2 items-center justify-center mix-blend-multiply transition-transform duration-500 ease-out sm:h-[78%] sm:w-[78%] sm:translate-y-0",
+                        "relative flex h-[78%] w-[78%] items-center justify-center transition-transform duration-500 ease-out",
                         !reduced && isHovered && "sm:-translate-y-2.5 sm:scale-[1.06]"
                       )}
                     >
@@ -159,29 +158,29 @@ export function CollectionEditorialView({ menus }: CollectionEditorialViewProps)
                         width={800}
                         height={800}
                         loading={i < 6 ? "eager" : "lazy"}
-                        className="h-full w-full object-contain brightness-[1.06] contrast-[1.06]"
+                        className="h-full w-full object-contain"
                       />
                     </div>
                   )}
 
-                  {/* Live 8-Pillar Architectural Potency Micro-Spectrum rising cleanly on hover */}
+                  {/* Live 8-Pillar Architectural Potency Micro-Spectrum rising cleanly on desktop hover only (clean & minimal on phones) */}
                   <div
                     aria-hidden="true"
                     className={cx(
-                      "pointer-events-none absolute inset-x-3 bottom-2.5 flex items-end justify-between gap-2 transition-opacity duration-300 sm:inset-x-5 sm:bottom-4",
-                      isHovered || touch ? "opacity-100" : "opacity-0"
+                      "pointer-events-none absolute inset-x-5 bottom-4 hidden items-end justify-between gap-2 transition-opacity duration-300 sm:flex",
+                      isHovered ? "opacity-100" : "opacity-0"
                     )}
                   >
                     <span className="truncate text-xs font-bold italic text-[#111211]/72">
                       {PILLAR_COMPACT[menu.top_benefit]} {menu.benefit_scores[menu.top_benefit]}/5
                     </span>
-                    <div className="hidden h-5 items-end gap-[3px] sm:flex">
+                    <div className="flex h-5 items-end gap-[3px]">
                       {scores.map((sc, idx) => (
                         <motion.span
                           key={idx}
                           initial={false}
                           animate={{
-                            height: isHovered || touch ? `${Math.max(20, (sc / 5) * 100)}%` : "15%",
+                            height: isHovered ? `${Math.max(20, (sc / 5) * 100)}%` : "15%",
                           }}
                           transition={
                             reduced
@@ -199,29 +198,34 @@ export function CollectionEditorialView({ menus }: CollectionEditorialViewProps)
                   </div>
                 </Link>
 
-                {/* ONE UNIFIED RAZOR-CLEAN HAIRLINE CAPTION LINE (aligned across every row) */}
+                {/* Minimalist caption line — quiet single-line meta on mobile, full hairline readout on desktop */}
                 <Link
                   href={`/drink/${menu.id}`}
-                  className="mt-2.5 flex flex-col justify-between gap-1 border-t border-border py-2.5 text-text sm:mt-3 sm:flex-row sm:items-baseline sm:gap-3 sm:pt-3 sm:pb-0"
+                  className="mt-2.5 flex flex-col justify-between gap-0.5 text-text sm:mt-3 sm:flex-row sm:items-baseline sm:gap-3 sm:border-t sm:border-border sm:pt-3"
                 >
-                  <div className="flex min-w-0 items-baseline gap-2 sm:gap-2.5">
-                    <span className="shrink-0 text-xs hidden font-bold text-muted sm:inline">
+                  <div className="flex min-w-0 items-baseline gap-2.5">
+                    <span className="hidden shrink-0 text-xs font-bold text-muted sm:inline">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <h3 className="min-w-0 text-md leading-tight font-black sm:truncate sm:text-[19px] tracking-[-0.03em]">
+                    <h3 className="min-w-0 truncate text-sm leading-snug font-extrabold tracking-[-0.02em] sm:text-[19px] sm:leading-tight sm:font-black sm:tracking-[-0.03em]">
                       {menu.name}
                     </h3>
                   </div>
 
                   <div className="flex shrink-0 items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-muted">
-                      {menu.calories_250ml !== null
-                        ? `${menu.calories_250ml} kcal`
-                        : `${menu.total_benefit_score}/40`}
+                    <span className="truncate text-xs font-medium text-muted sm:font-bold">
+                      <span className="sm:hidden">
+                        {PILLAR_COMPACT[menu.top_benefit]} {menu.benefit_scores[menu.top_benefit]}/5
+                      </span>
+                      <span className="hidden sm:inline">
+                        {menu.calories_250ml !== null
+                          ? `${menu.calories_250ml} kcal`
+                          : `${menu.total_benefit_score}/40`}
+                      </span>
                     </span>
                     <ArrowUpRight
                       aria-hidden="true"
-                      className="h-3.5 w-3.5 text-muted transition-transform duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-text"
+                      className="hidden h-3.5 w-3.5 text-muted transition-transform duration-200 sm:block [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-text"
                       strokeWidth={2}
                     />
                   </div>

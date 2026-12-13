@@ -1,7 +1,7 @@
 {
   "asian-green": {
     "menu_name": "Asian Green",
-    "local_path": "/images/menus/asian-green.jpg",
+    "local_path": "/images/menus/asian-green.webp",
     "width": 800,
     "height": 800,
     "bytes": 28058,
@@ -12,7 +12,7 @@
   },
   "green-glory": {
     "menu_name": "Green Glory",
-    "local_path": "/images/menus/green-glory.jpg",
+    "local_path": "/images/menus/green-glory.webp",
     "width": 800,
     "height": 800,
     "bytes": 29139,
@@ -23,7 +23,7 @@
   },
   "s-green": {
     "menu_name": "S.Green",
-    "local_path": "/images/menus/s-green.jpg",
+    "local_path": "/images/menus/s-green.webp",
     "width": 800,
     "height": 800,
     "bytes": 30160,
@@ -34,7 +34,7 @@
   },
   "tropic-green": {
     "menu_name": "Tropic Green",
-    "local_path": "/images/menus/tropic-green.jpg",
+    "local_path": "/images/menus/tropic-green.webp",
     "width": 800,
     "height": 800,
     "bytes": 28399,
@@ -45,7 +45,7 @@
   },
   "green-guava": {
     "menu_name": "Green Guava",
-    "local_path": "/images/menus/green-guava.jpg",
+    "local_path": "/images/menus/green-guava.webp",
     "width": 800,
     "height": 800,
     "bytes": 27321,
@@ -56,7 +56,7 @@
   },
   "blazing-kale": {
     "menu_name": "Blazing Kale",
-    "local_path": "/images/menus/blazing-kale.jpg",
+    "local_path": "/images/menus/blazing-kale.webp",
     "width": 800,
     "height": 800,
     "bytes": 27333,
@@ -67,7 +67,7 @@
   },
   "dazzling-kale": {
     "menu_name": "Dazzling Kale",
-    "local_path": "/images/menus/dazzling-kale.jpg",
+    "local_path": "/images/menus/dazzling-kale.webp",
     "width": 800,
     "height": 800,
     "bytes": 27842,
@@ -78,7 +78,7 @@
   },
   "beat-that": {
     "menu_name": "Beat That",
-    "local_path": "/images/menus/beat-that.jpg",
+    "local_path": "/images/menus/beat-that.webp",
     "width": 800,
     "height": 800,
     "bytes": 29639,
@@ -89,7 +89,7 @@
   },
   "beat-guava": {
     "menu_name": "Beat Guava",
-    "local_path": "/images/menus/beat-guava.jpg",
+    "local_path": "/images/menus/beat-guava.webp",
     "width": 800,
     "height": 800,
     "bytes": 29873,
@@ -100,7 +100,7 @@
   },
   "red-rocket": {
     "menu_name": "Red Rocket",
-    "local_path": "/images/menus/red-rocket.jpg",
+    "local_path": "/images/menus/red-rocket.webp",
     "width": 800,
     "height": 800,
     "bytes": 28727,
@@ -111,7 +111,7 @@
   },
   "tropic-joy": {
     "menu_name": "Tropic Joy",
-    "local_path": "/images/menus/tropic-joy.jpg",
+    "local_path": "/images/menus/tropic-joy.webp",
     "width": 800,
     "height": 800,
     "bytes": 31746,
@@ -122,7 +122,7 @@
   },
   "u-glw": {
     "menu_name": "u.Glw",
-    "local_path": "/images/menus/u-glw.jpg",
+    "local_path": "/images/menus/u-glw.webp",
     "width": 800,
     "height": 800,
     "bytes": 31918,
@@ -133,7 +133,7 @@
   },
   "i-glw": {
     "menu_name": "i.Glw",
-    "local_path": "/images/menus/i-glw.jpg",
+    "local_path": "/images/menus/i-glw.webp",
     "width": 800,
     "height": 800,
     "bytes": 33713,
@@ -144,7 +144,7 @@
   },
   "signature-apple": {
     "menu_name": "Signature Apple",
-    "local_path": "/images/menus/signature-apple.jpg",
+    "local_path": "/images/menus/signature-apple.webp",
     "width": 800,
     "height": 800,
     "bytes": 27010,
@@ -155,7 +155,7 @@
   },
   "signature-orange": {
     "menu_name": "Signature Orange",
-    "local_path": "/images/menus/signature-orange.jpg",
+    "local_path": "/images/menus/signature-orange.webp",
     "width": 800,
     "height": 800,
     "bytes": 30952,
@@ -166,7 +166,7 @@
   },
   "crush-watermelon": {
     "menu_name": "Crush Watermelon",
-    "local_path": "/images/menus/crush-watermelon.jpg",
+    "local_path": "/images/menus/crush-watermelon.webp",
     "width": 800,
     "height": 800,
     "bytes": 31682,
@@ -177,7 +177,7 @@
   },
   "copacabana": {
     "menu_name": "Copacabana",
-    "local_path": "/images/menus/copacabana.jpg",
+    "local_path": "/images/menus/copacabana.webp",
     "width": 800,
     "height": 800,
     "bytes": 21898,
@@ -188,7 +188,7 @@
   },
   "tropic-chia": {
     "menu_name": "Tropic Chia",
-    "local_path": "/images/menus/tropic-chia.jpg",
+    "local_path": "/images/menus/tropic-chia.webp",
     "width": 800,
     "height": 800,
     "bytes": 28783,
@@ -199,7 +199,7 @@
   },
   "tropic-orange": {
     "menu_name": "Tropic Orange",
-    "local_path": "/images/menus/tropic-orange.jpg",
+    "local_path": "/images/menus/tropic-orange.webp",
     "width": 800,
     "height": 800,
     "bytes": 32418,
@@ -210,7 +210,7 @@
   },
   "tropic-apple": {
     "menu_name": "Tropic Apple",
-    "local_path": "/images/menus/tropic-apple.jpg",
+    "local_path": "/images/menus/tropic-apple.webp",
     "width": 800,
     "height": 800,
     "bytes": 34076,
@@ -221,7 +221,7 @@
   },
   "firey-beat": {
     "menu_name": "Firey Beat",
-    "local_path": "/images/menus/firey-beat.jpg",
+    "local_path": "/images/menus/firey-beat.webp",
     "width": 800,
     "height": 800,
     "bytes": 29141,
@@ -265,7 +265,7 @@
   },
   "chocolate-high": {
     "menu_name": "Chocolate High",
-    "local_path": "/images/menus/chocolate-high.jpg",
+    "local_path": "/images/menus/chocolate-high.webp",
     "width": 800,
     "height": 800,
     "bytes": 26110,
@@ -276,7 +276,7 @@
   },
   "chocolate-high-almond": {
     "menu_name": "Chocolate High Almond",
-    "local_path": "/images/menus/chocolate-high-almond.jpg",
+    "local_path": "/images/menus/chocolate-high-almond.webp",
     "width": 800,
     "height": 800,
     "bytes": 28117,
@@ -287,7 +287,7 @@
   },
   "almond-milk": {
     "menu_name": "Almond Milk",
-    "local_path": "/images/menus/almond-milk.jpg",
+    "local_path": "/images/menus/almond-milk.webp",
     "width": 800,
     "height": 800,
     "bytes": 25191,

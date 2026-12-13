@@ -184,13 +184,13 @@ export function DrinkEditorialPage({
           </motion.div>
 
           <div className="relative z-10 mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] items-center gap-7 px-5 sm:gap-10 sm:px-10 rail:pl-24 lg:grid-cols-[310px_minmax(0,1fr)]">
-            {/* Borderless studio bottle plinth */}
+            {/* Free-floating transparent studio bottle directly over macro backdrop */}
             <motion.div
               style={reduced ? undefined : { y: bottleY, scale: bottleScale }}
-              className="mx-auto w-full max-w-[200px] sm:max-w-[300px]"
+              className="mx-auto w-full max-w-[190px] sm:max-w-[300px]"
             >
               {menu.image ? (
-                <div className="aspect-square w-full overflow-hidden rounded-[26px] bg-[#EFECE4] p-4 shadow-[0_32px_64px_-20px_rgba(0,0,0,0.85)]">
+                <div className="flex aspect-square w-full items-center justify-center p-1">
                   <img
                     src={menu.image.local_path}
                     alt=""

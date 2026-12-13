@@ -113,10 +113,13 @@ export function MorphingRadar({ pillars, series, size = 300, ariaLabel }: Morphi
                     fontWeight: isHover ? 700 : 500,
                     fill: isHover ? "var(--text)" : "var(--text-muted)",
                   }}
-                  onPointerEnter={() => setHoveredIdx(i)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") setHoveredIdx(i);
+                  }}
                   onPointerLeave={(e) => {
                     if (e.pointerType === "mouse") setHoveredIdx(null);
                   }}
+                  onClick={() => setHoveredIdx((cur) => (cur === i ? null : i))}
                 >
                   {PILLAR_COMPACT[p.key]}
                 </text>
@@ -161,20 +164,23 @@ export function MorphingRadar({ pillars, series, size = 300, ariaLabel }: Morphi
           })}
 
           {pillars.map((p, i) => {
-            const mid = coord(i, 3);
+            const mid = coord(i, 3.2);
             return (
               <rect
                 key={`hit-${p.key}`}
-                x={(mid.x - 20).toFixed(1)}
-                y={(mid.y - 20).toFixed(1)}
-                width={40}
-                height={40}
+                x={(mid.x - 24).toFixed(1)}
+                y={(mid.y - 24).toFixed(1)}
+                width={48}
+                height={48}
                 fill="transparent"
                 className="cursor-pointer"
-                onPointerEnter={() => setHoveredIdx(i)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") setHoveredIdx(i);
+                }}
                 onPointerLeave={(e) => {
-                    if (e.pointerType === "mouse") setHoveredIdx(null);
-                  }}
+                  if (e.pointerType === "mouse") setHoveredIdx(null);
+                }}
+                onClick={() => setHoveredIdx((cur) => (cur === i ? null : i))}
               >
                 <title>
                   {`${p.key}: ${series

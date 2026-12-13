@@ -68,7 +68,7 @@ export function BottlePhoto({ menu, size = "card", priority = false, className }
   return (
     <div
       className={cx(
-        "relative shrink-0 overflow-hidden bg-[#F5F3EE] p-1",
+        "relative shrink-0 overflow-hidden bg-bottle-plinth p-1.5",
         frameClass,
         className
       )}

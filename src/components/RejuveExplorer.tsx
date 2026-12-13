@@ -541,10 +541,10 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
             className="bg-sunken py-20 rail:scroll-mt-8 bar:scroll-mt-[calc(64px_+_var(--safe-t))] bar:pt-12 sm:py-28"
           >
             <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-6 px-5 sm:gap-10 sm:px-10 rail:px-18">
-              {/* Monumental AUGE/ViV Editorial Masthead + Inline Search + Giant Live Counter */}
-              <div className="flex flex-wrap items-end justify-between gap-8">
+              {/* Monumental AUGE/ViV Editorial Masthead + Inline Search + Live Counter */}
+              <div className="flex flex-wrap items-end justify-between gap-5 sm:gap-8">
                 <div className="grid gap-3">
-                  <h2 className="allo-display text-[clamp(40px,6.4vw,92px)] leading-[0.9] font-black tracking-[-0.048em] text-text">
+                  <h2 className="allo-display text-[clamp(32px,6.4vw,92px)] leading-[0.92] font-black tracking-[-0.045em] text-text">
                     The{" "}
                     <span className="font-normal italic text-muted">cold-pressed</span>
                     <br />
@@ -552,9 +552,9 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                   </h2>
                 </div>
 
-                <div className="flex items-end justify-between gap-6 max-sm:w-full sm:gap-8">
+                <div className="flex items-end justify-between gap-5 max-sm:w-full sm:gap-8">
                   {/* Minimal bottom-hairline live filter search */}
-                  <div className="flex h-11 min-w-0 flex-1 items-center gap-2 border-b border-control-edge transition-colors focus-within:border-text sm:h-10 sm:w-[260px] sm:flex-none sm:border-border sm:pb-1">
+                  <div className="flex h-10 min-w-0 flex-1 items-center gap-2 border-b border-border transition-colors focus-within:border-text sm:w-[260px] sm:flex-none sm:pb-1">
                     <Search aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={2} />
                     <input
                       type="text"
@@ -580,11 +580,11 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                   </div>
 
                   {/* Monumental count fraction */}
-                  <div className="flex shrink-0 items-baseline gap-1.5 leading-none">
-                    <span className="allo-display text-[clamp(36px,4.2vw,58px)] font-black tracking-[-0.04em] text-text">
+                  <div className="flex shrink-0 items-baseline gap-1 leading-none">
+                    <span className="allo-display text-[clamp(26px,4.2vw,58px)] font-black tracking-[-0.04em] text-text">
                       {String(sortedMenus.length).padStart(2, "0")}
                     </span>
-                    <span className="text-sm font-bold text-muted">
+                    <span className="text-xs font-bold text-muted sm:text-sm">
                       / {dataset.menus.length}
                     </span>
                   </div>
@@ -801,11 +801,11 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
           >
             <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-6 px-5 sm:gap-8 sm:px-10 rail:px-18">
               <div className="flex flex-wrap items-end justify-between gap-4">
-                <h2 className="allo-display text-[clamp(36px,5.2vw,72px)] leading-[0.92] font-black tracking-[-0.045em] text-text">
+                <h2 className="allo-display text-[clamp(32px,5.2vw,72px)] leading-[0.92] font-black tracking-[-0.045em] text-text">
                   Compare{" "}
                   <span className="font-normal italic text-muted">formulas</span>
                 </h2>
-                <span className="text-xs font-bold text-muted">
+                <span className="hidden text-xs font-bold text-muted sm:inline">
                   Head-to-head harmonic analysis
                 </span>
               </div>

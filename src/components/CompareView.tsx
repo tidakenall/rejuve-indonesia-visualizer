@@ -5,7 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
-  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -264,31 +264,58 @@ function CompareHarmonicCanvas({
     if (reduced) drawRef.current?.();
   }, [reduced, series, activeAxisIdx]);
 
-  const handlePointer = (e: ReactMouseEvent<HTMLCanvasElement>) => {
+  const tapStartRef = useRef<{ x: number; y: number; t: number } | null>(null);
+
+  const pickAtPoint = (clientX: number, clientY: number, toggleIfSame: boolean) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const mx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * W;
-    const my = ((e.clientY - rect.top) / Math.max(1, rect.height)) * H;
-    if (Math.hypot(mx - cx, my - cy) < 26) {
+    const mx = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+    const my = ((clientY - rect.top) / Math.max(1, rect.height)) * H;
+    if (Math.hypot(mx - cx, my - cy) < (compact ? 22 : 26)) {
       onHoverAxis(null);
       return;
     }
     let a = Math.atan2(my - cy, mx - cx) + Math.PI / 2;
     if (a < 0) a += Math.PI * 2;
     const sector = Math.round((a / (Math.PI * 2)) * pillars.length) % pillars.length;
-    if (sector !== activeAxisIdx) {
+    if (toggleIfSame && sector === activeAxisIdx) {
+      playTick(0);
+      onHoverAxis(null);
+    } else if (sector !== activeAxisIdx) {
       playTick(sector % 6);
       onHoverAxis(sector);
     }
   };
 
+  const handlePointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType === "mouse") {
+      pickAtPoint(e.clientX, e.clientY, true);
+      return;
+    }
+    tapStartRef.current = { x: e.clientX, y: e.clientY, t: Date.now() };
+  };
+
+  const handlePointerUp = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType === "mouse" || !tapStartRef.current) return;
+    const start = tapStartRef.current;
+    tapStartRef.current = null;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 16 && Date.now() - start.t < 650) {
+      pickAtPoint(e.clientX, e.clientY, true);
+    }
+  };
+
+  const handlePointerMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType !== "mouse") return;
+    pickAtPoint(e.clientX, e.clientY, false);
+  };
+
   return (
-    <div className="atlas-coord-grid relative overflow-hidden rounded-[28px] bg-[#0B0C0B] px-2 py-4 sm:p-4 text-[#F5F3EE]">
-      <div className="flex min-h-5 items-center justify-between gap-3 px-3 pb-2 text-xs text-[#F5F3EE]/65 sm:px-2 sm:pb-1">
+    <div className="atlas-coord-grid relative overflow-hidden rounded-[24px] bg-[#0B0C0B] px-2 py-3.5 text-[#F5F3EE] sm:rounded-[28px] sm:p-4">
+      <div className="flex min-h-5 items-center justify-between gap-3 px-3 pb-1.5 text-xs text-[#F5F3EE]/60 sm:px-2 sm:pb-1">
         <span>
-          <span className="pointer-coarse:hidden">Sweep around</span>
-          <span className="hidden pointer-coarse:inline">Tap</span> any axis to spotlight the winning bottle
+          <span className="pointer-coarse:hidden">Sweep around any axis to spotlight the winning bottle</span>
+          <span className="hidden pointer-coarse:inline">Tap an axis</span>
         </span>
         {activeAxisIdx !== null && pillars[activeAxisIdx] && (
           <span className="shrink-0 font-bold text-[#F5F3EE]">
@@ -298,16 +325,19 @@ function CompareHarmonicCanvas({
       </div>
       <canvas
         ref={canvasRef}
-        onPointerMove={handlePointer}
-        onClick={handlePointer}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => {
+          tapStartRef.current = null;
+        }}
+        onPointerMove={handlePointerMove}
         onPointerLeave={(e) => {
-          // A lifted finger also "leaves"; keep what was tapped on screen
           if (e.pointerType === "mouse") onHoverAxis(null);
         }}
         role="img"
         aria-label="Interactive 60fps harmonic interference bottle comparison astrolabe"
         style={{ aspectRatio: `${W} / ${H}` }}
-        className="block w-full cursor-crosshair touch-pan-y"
+        className="block w-full cursor-crosshair touch-pan-y select-none"
       />
     </div>
   );
@@ -413,29 +443,8 @@ export function CompareView({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 sm:gap-8">
       {/* Quick Iconic Duel Presets + Randomize + Slot Selectors */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4">
-        <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-          <div className="scroll-strip items-center gap-1.5 max-sm:-mx-5 max-sm:px-5 max-sm:pr-10 max-sm:scroll-fade-x sm:flex-wrap">
-            <button
-              type="button"
-              onClick={randomizeDuel}
-              className="pressable inline-flex h-control-sm shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-primary px-3.5 text-xs font-bold whitespace-nowrap text-on-primary sm:hidden"
-            >
-              <Shuffle aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
-              <span>Shuffle</span>
-            </button>
-            {compareIds.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  playSwitch();
-                  onResetCompare();
-                }}
-                aria-label="Reset default comparison"
-                className="pressable inline-flex h-control-sm w-control-sm shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface text-muted sm:hidden"
-              >
-                <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
-              </button>
-            )}
+        <div className="flex items-center justify-between gap-2.5 sm:flex-wrap sm:gap-3">
+          <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
             {DUEL_PRESETS.map((preset) => (
               <button
                 key={preset.label}
@@ -448,14 +457,14 @@ export function CompareView({
             ))}
           </div>
 
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={randomizeDuel}
               className="pressable inline-flex h-control-sm cursor-pointer items-center gap-1.5 rounded-pill bg-primary px-3.5 text-xs font-bold text-on-primary"
             >
               <Shuffle aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
-              <span>Shuffle duel</span>
+              <span>Shuffle</span>
             </button>
             {compareIds.length > 0 && (
               <button
@@ -560,7 +569,7 @@ export function CompareView({
                       scale: isLeader && !reduced ? 1.05 : 0.96,
                     }}
                     transition={reduced ? { duration: 0.1 } : UI_SPRING}
-                    className="bottle-stage-blend relative flex aspect-[4/5] w-full max-w-[160px] cursor-pointer items-center justify-center rounded-[18px] bg-bottle-plinth p-1"
+                    className="relative flex aspect-[4/5] w-full max-w-[140px] cursor-pointer items-center justify-center bg-transparent p-1 sm:max-w-[160px]"
                   >
                     <AnimatePresence mode="wait" initial={false}>
                       {menu.image ? (

@@ -235,14 +235,13 @@
   transform: scale(0.97);
 }
 
-/* Seamless borderless bottle cutout on warm studio alabaster (#F5F3EE) */
+/* True alpha-transparent studio bottle cutouts (zero blend hacks — works identically in Safari, IG, Light & Dark) */
 .bottle-cutout {
-  mix-blend-mode: multiply;
-  filter: brightness(1.06) contrast(1.06);
+  background: transparent;
 }
 
 .bottle-stage-blend {
-  mix-blend-mode: var(--bottle-blend, multiply);
+  background: transparent;
 }
 
 /* Architectural coordinate dot-plane for the Obsidian Botanical Observatory (DeepBook inspired) */
@@ -286,7 +285,7 @@
   --surface: #131413;
   --surface-hover: #1e201e;
   --surface-sunken: #0a0b0a;
-  --bottle-plinth: #f5f3ee;
+  --bottle-plinth: #171817;
   --border: #242523;
   --border-hover: #3d3e3b;
   --control-edge: #6f706b;
