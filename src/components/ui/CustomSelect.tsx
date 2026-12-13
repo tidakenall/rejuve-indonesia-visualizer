@@ -21,6 +21,7 @@ interface CustomSelectProps {
   options: CustomSelectOption[];
   onChange: (value: string) => void;
   size?: "sm" | "md";
+  leadingDot?: string;
   className?: string;
 }
 
@@ -34,6 +35,7 @@ export function CustomSelect({
   options,
   onChange,
   size = "md",
+  leadingDot,
   className,
 }: CustomSelectProps) {
   const [open, setOpen] = useState(false);
@@ -56,7 +58,7 @@ export function CustomSelect({
 
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
@@ -80,10 +82,10 @@ export function CustomSelect({
         }
       }
     };
-    window.addEventListener("mousedown", onDown);
+    window.addEventListener("pointerdown", onDown);
     window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("keydown", onKey);
     };
   }, [open, options, onChange]);
@@ -103,6 +105,13 @@ export function CustomSelect({
         )}
       >
         <span className="flex min-w-0 items-center gap-2">
+          {leadingDot && (
+            <span
+              aria-hidden="true"
+              className="inline-block h-2 w-3.5 shrink-0 rounded-pill"
+              style={{ backgroundColor: leadingDot }}
+            />
+          )}
           {selected?.swatch && (
             <span className="swatch-bar" style={{ background: selected.swatch }} />
           )}
@@ -128,7 +137,7 @@ export function CustomSelect({
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: reduced ? 0.08 : 0.14, ease: EASE_OUT }}
             style={{ backgroundColor: "var(--surface)" }}
-            className="absolute right-0 left-0 z-50 mt-1.5 max-h-[280px] min-w-[210px] overflow-y-auto rounded-floating border border-border bg-surface p-1.5 shadow-floating"
+            className="absolute right-0 left-0 z-50 mt-1.5 max-h-[280px] min-w-[210px] overflow-y-auto overscroll-contain rounded-floating border border-border bg-surface p-1.5 shadow-floating"
           >
             {options.map((opt, idx) => {
               const isSelected = opt.value === value;

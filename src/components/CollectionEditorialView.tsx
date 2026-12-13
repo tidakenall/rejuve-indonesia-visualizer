@@ -108,23 +108,26 @@ export function CollectionEditorialView({ menus }: CollectionEditorialViewProps)
                 <Link
                   href={`/drink/${menu.id}`}
                   aria-label={`Explore ${menu.name}`}
-                  className="relative flex aspect-[4/4.2] w-full items-center justify-center overflow-hidden rounded-[22px] bg-bottle-plinth"
+                  style={touch ? { backgroundColor: curtainBg } : undefined}
+                  className="relative flex aspect-[4/4.35] w-full items-center justify-center overflow-hidden rounded-[20px] bg-bottle-plinth sm:aspect-[4/4.2] sm:rounded-[22px]"
                 >
-                  {/* Contained bottom-up clip-path mineral pigment curtain (revealed cleanly on hover) */}
-                  <motion.div
-                    aria-hidden="true"
-                    initial={false}
-                    animate={{
-                      clipPath: isHovered
-                        ? "inset(0% 0% 0% 0% round 22px)"
-                        : "inset(100% 0% 0% 0% round 22px)",
-                    }}
-                    transition={
-                      reduced ? { duration: 0.08 } : { duration: 0.42, ease: EASE_OUT }
-                    }
-                    style={{ backgroundColor: curtainBg }}
-                    className="pointer-events-none absolute inset-0"
-                  />
+                  {/* Contained bottom-up clip-path mineral pigment curtain (revealed cleanly on desktop hover) */}
+                  {!touch && (
+                    <motion.div
+                      aria-hidden="true"
+                      initial={false}
+                      animate={{
+                        clipPath: isHovered
+                          ? "inset(0% 0% 0% 0% round 22px)"
+                          : "inset(100% 0% 0% 0% round 22px)",
+                      }}
+                      transition={
+                        reduced ? { duration: 0.08 } : { duration: 0.42, ease: EASE_OUT }
+                      }
+                      style={{ backgroundColor: curtainBg }}
+                      className="pointer-events-none absolute inset-0"
+                    />
+                  )}
 
                   {/* Contained cropped monumental Allo title sliding smoothly behind bottle on hover */}
                   <motion.span
@@ -146,8 +149,8 @@ export function CollectionEditorialView({ menus }: CollectionEditorialViewProps)
                   {menu.image && (
                     <div
                       className={cx(
-                        "relative flex h-[78%] w-[78%] items-center justify-center mix-blend-multiply transition-transform duration-500 ease-out",
-                        !reduced && isHovered && "-translate-y-2.5 scale-[1.06]"
+                        "relative flex h-[70%] w-[72%] -translate-y-2 items-center justify-center mix-blend-multiply transition-transform duration-500 ease-out sm:h-[78%] sm:w-[78%] sm:translate-y-0",
+                        !reduced && isHovered && "sm:-translate-y-2.5 sm:scale-[1.06]"
                       )}
                     >
                       <img
@@ -165,11 +168,11 @@ export function CollectionEditorialView({ menus }: CollectionEditorialViewProps)
                   <div
                     aria-hidden="true"
                     className={cx(
-                      "pointer-events-none absolute inset-x-3 bottom-3 flex sm:inset-x-5 sm:bottom-4 items-end justify-between gap-2 transition-opacity duration-300",
+                      "pointer-events-none absolute inset-x-3 bottom-2.5 flex items-end justify-between gap-2 transition-opacity duration-300 sm:inset-x-5 sm:bottom-4",
                       isHovered || touch ? "opacity-100" : "opacity-0"
                     )}
                   >
-                    <span className="text-xs font-bold italic text-[#111211]/75">
+                    <span className="truncate text-xs font-bold italic text-[#111211]/72">
                       {PILLAR_COMPACT[menu.top_benefit]} {menu.benefit_scores[menu.top_benefit]}/5
                     </span>
                     <div className="hidden h-5 items-end gap-[3px] sm:flex">

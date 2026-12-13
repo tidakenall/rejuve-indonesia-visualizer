@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Download, ExternalLink, X } from "lucide-react";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
+import { PHONE_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import { EASE_OUT } from "@/lib/constants";
 
 interface AboutDialogProps {
@@ -28,6 +29,7 @@ export function AboutDialog({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const reduced = usePrefersReducedMotion();
+  const phone = useMediaQuery(PHONE_QUERY);
 
   useEffect(() => {
     if (open) {
@@ -74,21 +76,35 @@ export function AboutDialog({
           }}
           style={{ backgroundColor: "var(--scrim)" }}
           data-scroll-lock
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+          className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4"
         >
           <motion.div
             key="about-panel"
             role="dialog"
             aria-modal="true"
             aria-labelledby="about-dialog-title"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
+            initial={
+              reduced
+                ? { opacity: 0 }
+                : phone
+                  ? { y: "100%", opacity: 1 }
+                  : { opacity: 0, scale: 0.97, y: 8 }
+            }
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 4 }}
-            transition={{ duration: reduced ? 0.08 : 0.18, ease: EASE_OUT }}
+            exit={
+              reduced
+                ? { opacity: 0 }
+                : phone
+                  ? { y: "100%", opacity: 1 }
+                  : { opacity: 0, scale: 0.98, y: 4 }
+            }
+            transition={{ duration: reduced ? 0.08 : phone ? 0.24 : 0.18, ease: EASE_OUT }}
             style={{ backgroundColor: "var(--surface)", isolation: "isolate" }}
-            className="flex max-h-[calc(100dvh_-_32px)] w-full max-w-[520px] flex-col overflow-hidden rounded-floating bg-surface shadow-floating"
+            className="flex max-h-[calc(100dvh_-_var(--safe-t)_-_20px)] w-full max-w-[520px] flex-col overflow-hidden rounded-t-floating border border-border bg-surface shadow-floating sm:max-h-[calc(100dvh_-_32px)] sm:rounded-floating"
           >
-            <div className="flex shrink-0 items-center justify-between gap-3 pt-5 pr-4 pb-3 pl-5 sm:px-6">
+            <div aria-hidden="true" className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-pill bg-border sm:hidden" />
+
+            <div className="flex shrink-0 items-center justify-between gap-3 pt-4 pr-4 pb-3 pl-5 sm:px-6 sm:pt-5">
               <h2
                 id="about-dialog-title"
                 ref={headingRef}
@@ -107,7 +123,7 @@ export function AboutDialog({
               </button>
             </div>
 
-            <div className="grid min-h-0 gap-4 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-6 text-sm text-muted">
+            <div className="grid min-h-0 gap-4 overflow-y-auto overscroll-contain px-5 pb-[calc(24px_+_var(--safe-b))] text-sm text-muted sm:px-6 sm:pb-6">
               <div className="grid grid-cols-3 gap-3 rounded-[18px] bg-sunken p-4">
                 <div>
                   <div className="text-xs text-muted">Menus</div>

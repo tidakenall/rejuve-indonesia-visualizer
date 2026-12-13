@@ -193,7 +193,7 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
       </motion.div>
 
       {/* Center Monumental Typography Stage — Zero Boxes, Zero Outlines, Zero Ornaments */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-end px-5 pt-24 pb-8 sm:px-10 sm:pb-12 md:pl-24 rail:pt-14 bar:pt-[calc(88px_+_var(--safe-t))]">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-end px-5 pb-6 sm:px-10 sm:pb-12 rail:pt-14 rail:pl-24 bar:pt-[calc(76px_+_var(--safe-t))] [@media(max-height:500px)]:justify-center [@media(max-height:500px)]:pb-3">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeMenu.id}
@@ -201,9 +201,9 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -16 }}
             transition={{ duration: 0.42, ease: EASE_OUT }}
-            className="grid max-w-[820px] grid-cols-[minmax(0,1fr)] gap-5 sm:gap-6"
+            className="grid max-w-[820px] grid-cols-[minmax(0,1fr)] gap-4 sm:gap-6 [@media(max-height:500px)]:gap-2"
           >
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-semibold text-[#F5F3EE]/75">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[#F5F3EE]/75 sm:gap-x-5">
               <span>{activeMenu.category}</span>
               {activeMenu.sizes_ml && <span>{activeMenu.sizes_ml[0]} ml</span>}
               <span>
@@ -216,29 +216,29 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
               <KineticAlloTitle
                 text={activeMenu.name}
                 as="h1"
-                className="text-[clamp(46px,9.8vw,144px)] leading-[0.88] font-black tracking-[-0.05em] text-[#F5F3EE]"
+                className="text-[clamp(44px,9.6vw,144px)] leading-[0.88] font-black tracking-[-0.05em] text-[#F5F3EE] [@media(max-height:500px)]:text-[clamp(32px,6vw,52px)]"
               />
-              <span className="text-[clamp(21px,3.2vw,46px)] leading-tight font-normal italic text-[#F5F3EE]/68">
+              <span className="text-[clamp(20px,3.2vw,46px)] leading-tight font-normal italic text-[#F5F3EE]/72 [@media(max-height:500px)]:text-base">
                 {world.sublineMood}
               </span>
             </div>
 
-            <p className="max-w-[46ch] text-base leading-relaxed text-[#F5F3EE]/82 sm:text-lg">
+            <p className="max-w-[46ch] text-sm leading-relaxed text-[#F5F3EE]/82 sm:text-lg [@media(max-height:500px)]:line-clamp-2 [@media(max-height:500px)]:text-xs">
               {activeMenu.benefit_summary}
             </p>
 
             {/* Plain typographic ingredient readout */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm font-medium text-[#F5F3EE]/75">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#F5F3EE]/75 sm:gap-x-5 sm:text-sm [@media(max-height:500px)]:hidden">
               {activeMenu.ingredients.map((ing) => (
                 <span key={ing}>{ing}</span>
               ))}
             </div>
 
             {/* Direct primary & catalog CTAs */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 sm:gap-x-5 sm:pt-2">
               <Link
                 href={`/drink/${activeMenu.id}`}
-                className="pressable inline-flex h-13 max-w-full items-center gap-2.5 rounded-pill bg-[#F5F3EE] px-6 sm:px-7 text-sm font-bold text-[#090A09] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white"
+                className="pressable inline-flex h-12 max-w-full items-center gap-2 rounded-pill bg-[#F5F3EE] px-6 text-sm font-bold text-[#090A09] sm:h-13 sm:px-7 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white [@media(max-height:500px)]:h-10"
               >
                 <span className="truncate">Explore {activeMenu.name}</span>
                 <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={2} />
@@ -247,9 +247,9 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
               <button
                 type="button"
                 onClick={onJumpToCatalog}
-                className="pressable inline-flex h-13 cursor-pointer items-center gap-2 text-sm font-semibold text-[#F5F3EE]/80 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]"
+                className="pressable inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill px-2 text-sm font-semibold text-[#F5F3EE]/80 sm:h-13 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE] [@media(max-height:500px)]:h-10"
               >
-                <span>Browse all 76 menus</span>
+                <span>Browse all 76</span>
                 <ArrowDown aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
@@ -258,12 +258,12 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
       </div>
 
       {/* Bottom Functional 4-World Selector */}
-      <div className="relative z-10 bg-gradient-to-t from-[#090A09] via-[#090A09]/80 to-transparent">
-        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-5 pt-4 pb-[calc(16px_+_var(--safe-b))] sm:px-10 sm:py-6 md:pl-24">
+      <div className="relative z-10 bg-gradient-to-t from-[#090A09] via-[#090A09]/85 to-transparent">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-5 pt-3 pb-[calc(18px_+_var(--safe-b))] sm:px-10 sm:py-6 rail:pl-24 [@media(max-height:500px)]:py-2.5">
           <div
             role="tablist"
             aria-label="Featured menu chapters"
-            className="grid min-w-0 flex-1 grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4"
+            className="grid min-w-0 flex-1 grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4"
           >
             {HERO_WORLDS.map((w, i) => {
               const isActive = i === idx;
@@ -275,15 +275,15 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
                   aria-selected={isActive}
                   onClick={() => go(i)}
                   className={cx(
-                    "pressable relative min-w-0 cursor-pointer pt-3 text-left pointer-coarse:min-h-11 transition-opacity duration-200",
+                    "pressable relative flex min-w-0 cursor-pointer flex-col justify-center pt-2.5 pb-1 text-left transition-opacity duration-200 pointer-coarse:min-h-11",
                     isActive
                       ? "text-[#F5F3EE] opacity-100"
-                      : "text-[#F5F3EE]/65 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]/85"
+                      : "text-[#F5F3EE]/62 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]/88"
                   )}
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-[2px] overflow-hidden bg-white/15"
+                    className="absolute inset-x-0 top-0 h-[2px] overflow-hidden rounded-pill bg-white/18"
                   >
                     {isActive && (
                       <span
@@ -300,7 +300,7 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
                       />
                     )}
                   </span>
-                  <div className="truncate text-sm font-bold">{w.worldName}</div>
+                  <div className="truncate text-xs font-bold sm:text-sm">{w.worldName}</div>
                 </button>
               );
             })}

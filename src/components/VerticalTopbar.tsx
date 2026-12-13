@@ -457,7 +457,7 @@ export function VerticalTopbar({
       </div>
 
       {/* PHONES (bar:): Slim Floating Obsidian Capsule + Left Slide-Out Side Drawer */}
-      <div className="fixed top-[calc(12px_+_var(--safe-t))] right-[calc(12px_+_var(--safe-r))] left-[calc(12px_+_var(--safe-l))] z-50 flex h-13 items-center justify-between gap-2 rounded-pill bg-[#090A09]/92 pr-1.5 pl-4.5 text-[#F5F3EE] shadow-floating backdrop-blur-md rail:hidden">
+      <div className="fixed top-[calc(12px_+_var(--safe-t))] right-[calc(12px_+_var(--safe-r))] left-[calc(12px_+_var(--safe-l))] z-50 flex h-13 items-center justify-between gap-2 rounded-pill border border-[#F5F3EE]/[0.12] bg-[#090A09]/92 pr-1.5 pl-4.5 text-[#F5F3EE] shadow-floating backdrop-blur-md rail:hidden">
         {mode === "home" ? (
           <button
             type="button"
@@ -541,7 +541,7 @@ export function VerticalTopbar({
               animate={{ x: 0, opacity: 1 }}
               exit={reduced ? { opacity: 0 } : { x: "-100%" }}
               transition={{ duration: 0.22, ease: EASE_OUT }}
-              className="flex h-full w-[min(300px,84vw)] flex-col justify-between gap-6 overflow-y-auto overscroll-contain bg-[#090A09] pt-[calc(20px_+_var(--safe-t))] pr-5 pb-[calc(20px_+_var(--safe-b))] pl-[calc(20px_+_var(--safe-l))] text-[#F5F3EE]"
+              className="flex h-full w-[min(300px,84vw)] flex-col justify-between gap-6 overflow-y-auto overscroll-contain border-r border-[#F5F3EE]/[0.12] bg-[#090A09] pt-[calc(18px_+_var(--safe-t))] pr-5 pb-[calc(20px_+_var(--safe-b))] pl-[calc(20px_+_var(--safe-l))] text-[#F5F3EE]"
             >
               <div className="grid gap-6">
                 <div className="flex items-center justify-between gap-2">

@@ -90,10 +90,10 @@ export function MatrixView({ menus, pillars }: MatrixViewProps) {
   }, [hoveredPillarIdx, sortKey, pillars]);
 
   return (
-    <section aria-label="Botanical waveform signature matrix" className="grid grid-cols-[minmax(0,1fr)] gap-6">
+    <section aria-label="Botanical waveform signature matrix" className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-6">
       {/* Architectural Pillar Sort Ruler (zero boxy cells or swatch bars) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="scroll-strip min-w-0 items-center gap-x-5 max-sm:-mx-5 max-sm:px-5 sm:flex-wrap sm:gap-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1 sm:gap-3 sm:border-b sm:border-border sm:pb-3">
+        <div className="scroll-strip min-w-0 items-center gap-x-5 max-sm:-mx-5 max-sm:px-5 max-sm:pr-10 max-sm:scroll-fade-x sm:flex-wrap sm:gap-y-2">
           <button
             type="button"
             onClick={() => handleSort("total")}
@@ -139,7 +139,9 @@ export function MatrixView({ menus, pillars }: MatrixViewProps) {
           })}
         </div>
 
-        <span className="text-xs font-semibold text-muted">{sorted.length} wave signatures</span>
+        <span className="hidden text-xs font-semibold text-muted sm:inline">
+          {sorted.length} wave signatures
+        </span>
       </div>
 
       {/* Sculptural Botanical Wave Signature Ledger */}

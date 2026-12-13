@@ -39,6 +39,15 @@ function pickEditorialBackdrop(menu: RejuveMenu): string {
     return "/images/editorial/hero-cacao.jpg";
   }
   if (
+    menu.subline.toLowerCase().includes("green") ||
+    menu.name.toLowerCase().includes("green") ||
+    hay.includes("spinach") ||
+    hay.includes("kale") ||
+    hay.includes("celery")
+  ) {
+    return "/images/editorial/hero-emerald.jpg";
+  }
+  if (
     hay.includes("beet") ||
     hay.includes("watermelon") ||
     hay.includes("strawberry") ||
@@ -174,14 +183,14 @@ export function DrinkEditorialPage({
             />
           </motion.div>
 
-          <div className="relative z-10 mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] items-center gap-7 px-5 sm:gap-10 sm:px-10 md:pl-24 lg:grid-cols-[310px_minmax(0,1fr)]">
+          <div className="relative z-10 mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] items-center gap-7 px-5 sm:gap-10 sm:px-10 rail:pl-24 lg:grid-cols-[310px_minmax(0,1fr)]">
             {/* Borderless studio bottle plinth */}
             <motion.div
               style={reduced ? undefined : { y: bottleY, scale: bottleScale }}
-              className="mx-auto w-full max-w-[220px] sm:max-w-[300px]"
+              className="mx-auto w-full max-w-[200px] sm:max-w-[300px]"
             >
               {menu.image ? (
-                <div className="aspect-square w-full overflow-hidden rounded-[28px] bg-[#F5F3EE] p-4 shadow-[0_32px_64px_-20px_rgba(0,0,0,0.85)]">
+                <div className="aspect-square w-full overflow-hidden rounded-[26px] bg-[#EFECE4] p-4 shadow-[0_32px_64px_-20px_rgba(0,0,0,0.85)]">
                   <img
                     src={menu.image.local_path}
                     alt=""
@@ -220,7 +229,7 @@ export function DrinkEditorialPage({
               </p>
 
               {/* Borderless verified metrics strip */}
-              <div className="grid grid-cols-2 gap-x-6 gap-y-4 py-2 sm:flex sm:flex-wrap sm:gap-8">
+              <div className="flex flex-wrap gap-x-7 gap-y-4 py-2 sm:gap-8">
                 <div>
                   <div className="text-xs font-semibold text-[#F5F3EE]/65">Benefit index</div>
                   <div className="text-num font-extrabold text-[#F5F3EE]">

@@ -538,9 +538,9 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
           <section
             id="collection"
             aria-label="Complete Re.juve menu collection"
-            className="bg-sunken py-20 rail:scroll-mt-8 sm:py-28"
+            className="bg-sunken py-20 rail:scroll-mt-8 bar:scroll-mt-[calc(64px_+_var(--safe-t))] bar:pt-12 sm:py-28"
           >
-            <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-6 px-5 sm:gap-10 sm:px-10 md:px-18">
+            <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-6 px-5 sm:gap-10 sm:px-10 rail:px-18">
               {/* Monumental AUGE/ViV Editorial Masthead + Inline Search + Giant Live Counter */}
               <div className="flex flex-wrap items-end justify-between gap-8">
                 <div className="grid gap-3">
@@ -591,12 +591,12 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                 </div>
               </div>
 
-              {/* SANTAL 1px Architectural Hairline Category Ruler + View Switcher (ZERO pill soup) */}
-              <div className="flex min-w-0 flex-col border-y border-border md:flex-row md:items-center md:justify-between md:gap-4">
+              {/* SANTAL 1px Architectural Hairline Category Ruler + View Switcher (ZERO stacked double borders) */}
+              <div className="flex min-w-0 flex-col rail:flex-row rail:items-center rail:justify-between rail:gap-4 rail:border-y rail:border-border">
                 <div
                   role="group"
                   aria-label="Categories"
-                  className="scroll-strip min-w-0 flex-1 items-center gap-6 border-b border-border max-md:-mx-5 max-md:px-5 max-md:sm:-mx-10 max-md:sm:px-10 md:border-b-0"
+                  className="scroll-strip min-w-0 flex-1 items-center gap-6 border-b border-border bar:-mx-5 bar:px-5 bar:pr-10 bar:scroll-fade-x bar:sm:-mx-10 bar:sm:px-10 bar:sm:pr-14 rail:border-b-0"
                 >
                   <button
                     type="button"
@@ -654,7 +654,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                   })}
                 </div>
 
-                <div className="flex shrink-0 items-center justify-between gap-4 py-2.5 md:justify-end md:py-0">
+                <div className="flex shrink-0 items-center justify-between gap-4 pt-3 pb-1 rail:justify-end rail:py-0">
                   <button
                     type="button"
                     onClick={() => setFilterOpen(true)}
@@ -797,9 +797,9 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
           <section
             id="compare"
             aria-label="Head-to-head formula comparison studio"
-            className="bg-surface-hover/55 py-20 rail:scroll-mt-8 sm:py-28"
+            className="bg-surface-hover/55 py-20 rail:scroll-mt-8 bar:scroll-mt-[calc(64px_+_var(--safe-t))] bar:pt-12 sm:py-28"
           >
-            <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-6 px-5 sm:gap-8 sm:px-10 md:px-18">
+            <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-6 px-5 sm:gap-8 sm:px-10 rail:px-18">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <h2 className="allo-display text-[clamp(36px,5.2vw,72px)] leading-[0.92] font-black tracking-[-0.045em] text-text">
                   Compare{" "}
@@ -840,7 +840,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
 
           {/* Sculptural Obsidian Closing Footer */}
           <footer className="border-t border-white/10 bg-[#090A09] pt-16 pb-[calc(64px_+_var(--safe-b))] text-[#F5F3EE]">
-            <div className="mx-auto flex max-w-[1380px] flex-wrap items-end justify-between gap-6 px-5 sm:px-10 md:px-18">
+            <div className="mx-auto flex max-w-[1380px] flex-wrap items-end justify-between gap-6 px-5 sm:px-10 rail:px-18">
               <div className="grid gap-2.5">
                 <div className="allo-brand text-[clamp(28px,4.5vw,56px)] leading-[0.95] font-black tracking-[-0.04em] text-[#F5F3EE]">
                   the side : rejuve menu lab
@@ -881,7 +881,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
               transition={{ duration: reduced ? 0.1 : 0.2, ease: EASE_OUT }}
               style={{ backgroundColor: "var(--surface)" }}
-              className="fixed inset-x-0 bottom-[calc(12px_+_var(--safe-b))] z-40 mx-auto w-[calc(100%-24px)] max-w-[740px] rounded-floating bg-surface p-3 shadow-floating sm:px-4"
+              className="fixed inset-x-0 bottom-[calc(12px_+_var(--safe-b))] z-40 mx-auto w-[calc(100%-24px)] max-w-[740px] rounded-floating border border-border bg-surface p-3 shadow-floating sm:px-4"
             >
               <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center sm:gap-3">
                 <div className="scroll-strip min-w-0 items-center gap-1.5 max-sm:-mx-3 max-sm:px-3">

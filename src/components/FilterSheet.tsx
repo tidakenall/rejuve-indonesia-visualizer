@@ -158,8 +158,11 @@ export function FilterSheet({
             style={{ backgroundColor: "var(--surface)", isolation: "isolate" }}
             className="flex max-h-[calc(100dvh_-_var(--safe-t)_-_20px)] w-full flex-col rounded-t-floating border-border sm:h-full sm:max-h-none sm:max-w-[380px] sm:rounded-l-floating sm:rounded-tr-none sm:border-l bg-surface shadow-floating"
           >
+            {/* Subtle phone bottom-sheet grabber */}
+            <div aria-hidden="true" className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-pill bg-border sm:hidden" />
+
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
+            <div className="flex items-center justify-between border-b border-border px-5 py-3.5 sm:py-4">
               <h2
                 id="filter-sheet-title"
                 ref={headingRef}

@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -155,7 +156,7 @@ function ObsidianConstellationCanvas({
     const nodes: SimNode[] = [];
     pillars.forEach((p, i) => {
       const a = (Math.PI * 2 * i) / pillars.length - Math.PI / 2;
-      const hx = compact ? cx + (i % 2 ? 1 : -1) * (tight ? 4 : 8) : cx + Math.cos(a) * ringA.x;
+      const hx = compact ? cx + (i % 2 ? 1 : -1) * (tight ? 10 : 18) : cx + Math.cos(a) * ringA.x;
       const hy = compact ? cy + (i - (pillars.length - 1) / 2) * 52 : cy + Math.sin(a) * ringA.y;
       const label = PILLAR_COMPACT[p.key];
       nodes.push({
@@ -243,18 +244,19 @@ function ObsidianConstellationCanvas({
     const renderFrame = () => {
       ctx.clearRect(0, 0, W, H);
 
-      // Rotating translucent astrolabe radar sweep beam
+      // Rotating translucent astrolabe radar sweep beam (scaled inside bounds so edges never clip into a wedge)
       if (!reduced) {
         const sweepAngle = t * 0.55;
+        const sweepR = compact ? Math.min(cx - 6, ringB.y - 12) : 350;
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(sweepAngle);
-        const beamGrad = ctx.createLinearGradient(0, 0, 350, 0);
-        beamGrad.addColorStop(0, "rgba(245, 243, 238, 0.09)");
+        const beamGrad = ctx.createLinearGradient(0, 0, sweepR, 0);
+        beamGrad.addColorStop(0, "rgba(245, 243, 238, 0.08)");
         beamGrad.addColorStop(1, "rgba(245, 243, 238, 0)");
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.arc(0, 0, 350, -0.34, 0.03);
+        ctx.arc(0, 0, sweepR, -0.34, 0.03);
         ctx.closePath();
         ctx.fillStyle = beamGrad;
         ctx.fill();
@@ -294,7 +296,11 @@ function ObsidianConstellationCanvas({
 
         const midX = (a.x + b.x) / 2;
         const midY = (a.y + b.y) / 2;
-        const qx = midX + (cx - midX) * 0.25;
+        const verticalLink = compact && Math.abs(a.x - b.x) < 36;
+        const fanSide = e.colorIndex % 2 === 0 ? -1 : 1;
+        const qx = verticalLink
+          ? midX + fanSide * Math.min(68, Math.max(26, Math.abs(b.y - a.y) * 0.34))
+          : midX + (cx - midX) * 0.25;
         const qy = midY + (cy - midY) * 0.25;
 
         ctx.beginPath();
@@ -1436,9 +1442,9 @@ export function BotanicalAtlas({
     <section
       id="atlas"
       aria-label="Botanical observatory atlas"
-      className="obsidian-chapter relative overflow-hidden bg-[#090A09] py-20 rail:scroll-mt-6 text-[#F5F3EE] sm:py-28"
+      className="obsidian-chapter relative overflow-hidden bg-[#090A09] py-20 text-[#F5F3EE] rail:scroll-mt-6 bar:scroll-mt-[calc(64px_+_var(--safe-t))] bar:pt-12 sm:py-28"
     >
-      <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-7 px-5 sm:gap-10 sm:px-10 md:px-18">
+      <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-7 px-5 sm:gap-10 sm:px-10 rail:px-18">
         {/* Monumental Observatory Header + 4-Lens Architectural Switcher */}
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="grid gap-2">
@@ -1614,7 +1620,7 @@ export function BotanicalAtlas({
           <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
             <div className="atlas-coord-grid flex min-w-0 flex-col gap-4 rounded-[28px] bg-[#101110] p-3 sm:p-6">
               <div className="flex min-w-0 flex-col justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <div className="scroll-strip items-center gap-1.5 max-sm:-mx-3 max-sm:px-3 sm:flex-wrap">
+                <div className="scroll-strip items-center gap-1.5 max-sm:-mx-3 max-sm:px-3 max-sm:pr-10 max-sm:scroll-fade-x sm:flex-wrap">
                   <button
                     type="button"
                     onClick={() => setDensityCategory("all")}
@@ -1664,14 +1670,27 @@ export function BotanicalAtlas({
             </div>
 
             {densityMenu && (
-              <div className="flex flex-col justify-between gap-5 rounded-[28px] bg-[#F5F3EE] p-5 text-[#111211] sm:p-7">
+              <div
+                style={
+                  {
+                    "--text": "#111211",
+                    "--text-muted": "#625F58",
+                    "--border": "rgba(17, 18, 17, 0.14)",
+                    "--surface": "#F5F3EE",
+                    "--surface-sunken": "#ECE7DD",
+                    "--chart-grid": "rgba(17, 18, 17, 0.14)",
+                    "--chart-axis": "rgba(17, 18, 17, 0.24)",
+                  } as CSSProperties
+                }
+                className="flex flex-col justify-between gap-5 rounded-[28px] bg-[#F5F3EE] p-5 text-[#111211] sm:p-7"
+              >
                 <div className="grid gap-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <span className="text-xs font-semibold text-[#111211]/55">
                         {densityMenu.category}
                       </span>
-                      <h3 className="allo-display text-2xl leading-tight sm:truncate font-black tracking-tight text-[#111211]">
+                      <h3 className="allo-display text-2xl leading-tight font-black tracking-tight text-[#111211] sm:truncate">
                         {densityMenu.name}
                       </h3>
                     </div>
@@ -1686,8 +1705,8 @@ export function BotanicalAtlas({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 items-center gap-3 rounded-[22px] bg-[#ECE7DD] p-4 sm:grid-cols-2">
-                    <div className="mx-auto flex aspect-square items-center justify-center max-sm:h-40">
+                  <div className="grid grid-cols-1 items-center gap-2 rounded-[22px] bg-[#ECE7DD] p-3.5 sm:grid-cols-2 sm:gap-3 sm:p-4">
+                    <div className="mx-auto flex aspect-square items-center justify-center max-sm:h-32">
                       <AnimatePresence mode="wait" initial={false}>
                         {densityMenu.image ? (
                           <motion.img
@@ -1719,7 +1738,7 @@ export function BotanicalAtlas({
                             color: PILLAR_COLOR[densityMenu.top_benefit] ?? "#2A78D6",
                           },
                         ]}
-                        size={260}
+                        size={230}
                         ariaLabel={`${densityMenu.name} benefit radar`}
                       />
                     </div>
@@ -1757,7 +1776,7 @@ export function BotanicalAtlas({
         {lens === "spectrum" && (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
             {/* Sleek borderless category selector strip */}
-            <div className="scroll-strip items-center gap-2 max-sm:-mx-5 max-sm:px-5 sm:flex-wrap">
+            <div className="scroll-strip items-center gap-2 max-sm:-mx-5 max-sm:px-5 max-sm:pr-10 max-sm:scroll-fade-x sm:flex-wrap">
               {spectrumRows.map((row) => {
                 const isSelected = spectrumCat === row.category;
                 const col = CATEGORY_HEX[row.category] ?? "#F5F3EE";
@@ -1875,7 +1894,7 @@ export function BotanicalAtlas({
         {lens === "lineage" && activeLineageStat && (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 rounded-[28px] bg-[#101110] p-4 sm:p-8">
             <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[220px_minmax(0,1fr)_220px]">
-              <div className="scroll-strip gap-1.5 max-lg:-mx-4 max-lg:px-4 max-lg:sm:-mx-8 max-lg:sm:px-8 lg:grid">
+              <div className="scroll-strip gap-1.5 max-lg:-mx-4 max-lg:px-4 max-lg:pr-10 max-lg:scroll-fade-x max-lg:sm:-mx-8 max-lg:sm:px-8 max-lg:sm:pr-14 lg:grid">
                 {lineageTop.map((ing) => {
                   const active = ing.name === activeLineageStat.name;
                   return (
@@ -1909,25 +1928,37 @@ export function BotanicalAtlas({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
+              <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-1 lg:gap-2">
                 {dataset.benefit_pillars.map((p, idx) => {
                   const val = strengthMap.get(activeLineageStat.name)?.[p.key] ?? 0;
+                  const hex = PILLAR_HEX[idx % PILLAR_HEX.length];
                   return (
                     <button
                       key={p.key}
                       type="button"
                       onClick={() => onFilterCategoryPillar("all", p.key)}
-                      className="pressable flex h-11 cursor-pointer items-center justify-between min-w-0 gap-2 rounded-[14px] bg-white/[0.05] px-3.5 text-left transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/12"
+                      className="pressable flex min-w-0 cursor-pointer flex-col justify-center gap-2 rounded-[14px] border border-[#F5F3EE]/[0.08] bg-[#F5F3EE]/[0.04] px-3.5 py-2.5 text-left transition-colors lg:h-11 lg:flex-row lg:items-center lg:justify-between lg:border-0 lg:bg-[#F5F3EE]/[0.05] lg:py-0 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#F5F3EE]/[0.12]"
                     >
-                      <span className="truncate text-xs font-bold text-[#F5F3EE]">
-                        {PILLAR_COMPACT[p.key]}
-                      </span>
-                      <span
-                        className="shrink-0 text-xs font-black"
-                        style={{ color: PILLAR_HEX[idx % PILLAR_HEX.length] }}
-                      >
-                        {val.toFixed(1)}
-                      </span>
+                      <div className="flex w-full min-w-0 items-center justify-between gap-2">
+                        <span className="truncate text-xs font-bold text-[#F5F3EE]">
+                          {PILLAR_COMPACT[p.key]}
+                        </span>
+                        <span
+                          className="shrink-0 text-xs font-black"
+                          style={{ color: hex }}
+                        >
+                          {val.toFixed(1)}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-pill bg-[#F5F3EE]/[0.1] lg:hidden">
+                        <motion.div
+                          initial={false}
+                          animate={{ width: `${Math.min(100, (val / 5) * 100)}%` }}
+                          transition={reduced ? { duration: 0 } : { duration: 0.42, ease: EASE_OUT }}
+                          style={{ backgroundColor: hex }}
+                          className="h-full rounded-pill"
+                        />
+                      </div>
                     </button>
                   );
                 })}
@@ -1935,17 +1966,17 @@ export function BotanicalAtlas({
             </div>
 
             {lineageBottles.length > 0 && (
-              <div className="grid gap-3 pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-[#F5F3EE]">
-                    Formulas pressed with {activeLineageStat.name}
+              <div className="grid gap-3 border-t border-[#F5F3EE]/[0.08] pt-5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="min-w-0 truncate text-sm font-bold text-[#F5F3EE]">
+                    Pressed with {activeLineageStat.name}
                   </span>
                   <button
                     type="button"
                     onClick={() => onFilterIngredient(activeLineageStat.name)}
-                    className="pressable inline-flex h-control-sm cursor-pointer items-center gap-1 rounded-pill bg-[#F5F3EE] px-3.5 text-xs font-bold text-[#090A09]"
+                    className="pressable inline-flex h-control-sm shrink-0 cursor-pointer items-center gap-1 rounded-pill bg-[#F5F3EE] px-3.5 text-xs font-bold whitespace-nowrap text-[#090A09]"
                   >
-                    <span>Filter collection</span>
+                    <span>Filter all</span>
                     <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
                   </button>
                 </div>

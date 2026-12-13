@@ -412,9 +412,30 @@ export function CompareView({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 sm:gap-8">
       {/* Quick Iconic Duel Presets + Randomize + Slot Selectors */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <div className="scroll-strip items-center gap-1.5 max-sm:-mx-5 max-sm:px-5 sm:flex-wrap">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4">
+        <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <div className="scroll-strip items-center gap-1.5 max-sm:-mx-5 max-sm:px-5 max-sm:pr-10 max-sm:scroll-fade-x sm:flex-wrap">
+            <button
+              type="button"
+              onClick={randomizeDuel}
+              className="pressable inline-flex h-control-sm shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-primary px-3.5 text-xs font-bold whitespace-nowrap text-on-primary sm:hidden"
+            >
+              <Shuffle aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
+              <span>Shuffle</span>
+            </button>
+            {compareIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  playSwitch();
+                  onResetCompare();
+                }}
+                aria-label="Reset default comparison"
+                className="pressable inline-flex h-control-sm w-control-sm shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface text-muted sm:hidden"
+              >
+                <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
+              </button>
+            )}
             {DUEL_PRESETS.map((preset) => (
               <button
                 key={preset.label}
@@ -427,7 +448,7 @@ export function CompareView({
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 sm:flex">
             <button
               type="button"
               onClick={randomizeDuel}
@@ -452,11 +473,11 @@ export function CompareView({
           </div>
         </div>
 
-        {/* 3 Color-Coded Formula Pickers */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {/* 3 Color-Coded Formula Pickers — compact inline color dot inside select on phones */}
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
           {[0, 1, 2].map((slotIdx) => (
             <div key={slotIdx} className="grid gap-1.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-muted">
+              <div className="hidden items-center gap-2 text-xs font-bold text-muted sm:flex">
                 <span
                   aria-hidden="true"
                   className="inline-block h-2 w-4 rounded-pill"
@@ -466,6 +487,7 @@ export function CompareView({
               </div>
               <CustomSelect
                 ariaLabel={`Select formula ${slotIdx + 1} to compare`}
+                leadingDot={SLOT_HEX[slotIdx]}
                 value={activeSlots[slotIdx]}
                 options={selectOptions}
                 onChange={(val) => {
@@ -523,18 +545,21 @@ export function CompareView({
                   key={`${slotIdx}-${menu.id}`}
                   layout={reduced ? false : "position"}
                   animate={{
-                    y: isLeader && !reduced ? -10 : 0,
-                    scale: isLeader && !reduced ? 1.05 : 0.96,
-                    opacity: hoveredAxisIdx !== null && !isLeader ? 0.52 : 1,
+                    opacity: hoveredAxisIdx !== null && !isLeader ? 0.48 : 1,
                   }}
                   transition={reduced ? { duration: 0.1 } : UI_SPRING}
                   className="flex min-w-0 flex-col items-center text-center"
                 >
-                  {/* Floating bottle cutout */}
-                  <button
+                  {/* Floating bottle cutout — only the bottle lifts on lead so scores & labels stay cleanly aligned */}
+                  <motion.button
                     type="button"
                     onClick={() => onOpenDetail(menu)}
                     aria-label={`Inspect ${menu.name}`}
+                    animate={{
+                      y: isLeader && !reduced ? -8 : 0,
+                      scale: isLeader && !reduced ? 1.05 : 0.96,
+                    }}
+                    transition={reduced ? { duration: 0.1 } : UI_SPRING}
                     className="bottle-stage-blend relative flex aspect-[4/5] w-full max-w-[160px] cursor-pointer items-center justify-center rounded-[18px] bg-bottle-plinth p-1"
                   >
                     <AnimatePresence mode="wait" initial={false}>
@@ -557,7 +582,7 @@ export function CompareView({
                         </span>
                       )}
                     </AnimatePresence>
-                  </button>
+                  </motion.button>
 
                   {/* Color underline + live animated score */}
                   <span
@@ -651,8 +676,12 @@ export function CompareView({
                   onPointerLeave={(e) => {
                     if (e.pointerType === "mouse") setHoveredAxisIdx(null);
                   }}
+                  onClick={() => {
+                    playTick(pIdx % 6);
+                    setHoveredAxisIdx((cur) => (cur === pIdx ? null : pIdx));
+                  }}
                   className={cx(
-                    "grid grid-cols-[76px_minmax(0,1fr)] items-center gap-3 rounded-[14px] px-2 sm:gap-4 sm:px-3 py-2.5 transition-colors sm:grid-cols-[150px_minmax(0,1fr)]",
+                    "grid cursor-pointer grid-cols-[88px_minmax(0,1fr)] items-center gap-3 rounded-[14px] px-2.5 py-2.5 transition-colors sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-4 sm:px-3",
                     isHot ? "bg-sunken" : "bg-transparent"
                   )}
                 >

@@ -10,6 +10,8 @@
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-black: #000000;
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-text: var(--text);
@@ -181,8 +183,8 @@
   }
 }
 
-/* Sideways strip for chips and tabs: bleeds to the screen edge, no scrollbar, cut-off items
- * show there is more. */
+/* Sideways strip for chips and tabs: bleeds to the screen edge, no scrollbar, soft edge fade
+ * cues horizontal scrolling without hard-shearing letters in half. */
 @utility scroll-strip {
   display: flex;
   overflow-x: auto;
@@ -191,6 +193,11 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+@utility scroll-fade-x {
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
 }
 
 /* Allo ROND 100 reserved strictly for brand moments; ROND 0 sharp across UI */

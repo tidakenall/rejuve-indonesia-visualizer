@@ -7,6 +7,7 @@ import { ArrowUpRight, Bookmark, ChevronLeft, ChevronRight, ExternalLink, X } fr
 import { BottlePhoto } from "@/components/ui/BottlePhoto";
 import { MorphingRadar } from "@/components/charts/MorphingRadar";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
+import { PHONE_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import { EASE_OUT, PILLAR_COLOR } from "@/lib/constants";
 import type { BenefitPillar, RejuveMenu } from "@/lib/types";
 import { cx } from "@/lib/cx";
@@ -42,6 +43,7 @@ export function MenuDetailDialog({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const reduced = usePrefersReducedMotion();
+  const phone = useMediaQuery(PHONE_QUERY);
   const isOpen = menu !== null;
 
   useEffect(() => {
@@ -104,13 +106,28 @@ export function MenuDetailDialog({
             role="dialog"
             aria-modal="true"
             aria-labelledby="detail-dialog-title"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
+            initial={
+              reduced
+                ? { opacity: 0 }
+                : phone
+                  ? { y: "100%", opacity: 1 }
+                  : { opacity: 0, scale: 0.97, y: 8 }
+            }
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 4 }}
-            transition={{ duration: reduced ? 0.08 : 0.18, ease: EASE_OUT }}
+            exit={
+              reduced
+                ? { opacity: 0 }
+                : phone
+                  ? { y: "100%", opacity: 1 }
+                  : { opacity: 0, scale: 0.98, y: 4 }
+            }
+            transition={{ duration: reduced ? 0.08 : phone ? 0.24 : 0.18, ease: EASE_OUT }}
             style={{ backgroundColor: "var(--surface)", isolation: "isolate" }}
-            className="flex max-h-[calc(100dvh_-_var(--safe-t)_-_20px)] w-full max-w-[860px] flex-col overflow-hidden rounded-t-floating sm:max-h-[90dvh] sm:rounded-floating border border-border bg-surface shadow-floating"
+            className="flex max-h-[calc(100dvh_-_var(--safe-t)_-_20px)] w-full max-w-[860px] flex-col overflow-hidden rounded-t-floating border border-border bg-surface shadow-floating sm:max-h-[90dvh] sm:rounded-floating"
           >
+            {/* Subtle phone bottom-sheet grabber */}
+            <div aria-hidden="true" className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-pill bg-border sm:hidden" />
+
             {/* Header */}
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 bg-surface py-3 pr-3 pl-5 sm:flex-wrap sm:px-6 sm:py-4">
               <div className="min-w-0">

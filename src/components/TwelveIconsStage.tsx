@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import {
   AnimatePresence,
@@ -71,15 +71,28 @@ export function TwelveIconsStage({
   const wordX = useTransform(smx, [-0.5, 0.5], [38, -38]);
 
   const dragStartX = useRef<number | null>(null);
-
-  if (menus.length === 0) return null;
+  const dockRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const hasInteractedRef = useRef(false);
 
   const total = menus.length;
-  const safeIdx = ((activeIdx % total) + total) % total;
+  const safeIdx = total > 0 ? ((activeIdx % total) + total) % total : 0;
+
+  useEffect(() => {
+    if (!phone || !hasInteractedRef.current || total === 0) return;
+    dockRefs.current[safeIdx]?.scrollIntoView({
+      behavior: reduced ? "auto" : "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [safeIdx, phone, reduced, total]);
+
+  if (total === 0) return null;
+
   const active = menus[safeIdx];
   const wallBg = MINERAL_WALL[active.id] ?? "#F5F3EE";
 
   const selectIndex = (idx: number, sound = true) => {
+    hasInteractedRef.current = true;
     const next = ((idx % total) + total) % total;
     if (next === safeIdx) return;
     if (sound) playTick(next % 6);
@@ -131,10 +144,10 @@ export function TwelveIconsStage({
         backgroundColor: wallBg,
         transition: "background-color 600ms cubic-bezier(0.23, 1, 0.32, 1)",
       }}
-      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden text-[#111211]"
+      className="relative flex min-h-[82svh] w-full flex-col justify-between overflow-hidden text-[#111211] sm:min-h-[100svh]"
     >
       {/* TOP BAR: Edge-Pinned Minimal Swiss Controls (ViV + SANTAL inspired — zero boxes) */}
-      <div className="relative z-20 flex w-full flex-wrap items-center justify-between gap-4 px-5 pt-8 sm:px-10 md:px-18 bar:pt-20">
+      <div className="relative z-20 flex w-full flex-wrap items-center justify-between gap-3 px-5 pt-8 sm:gap-4 sm:px-10 rail:px-18 bar:pt-[calc(82px_+_var(--safe-t))]">
         <div className="flex items-baseline gap-4">
           <h2 className="allo-display text-lg font-black tracking-tight text-[#111211] sm:text-xl">
             Twelve raw{" "}
@@ -212,7 +225,7 @@ export function TwelveIconsStage({
             onPointerCancel={() => {
               dragStartX.current = null;
             }}
-            className="relative flex flex-1 touch-pan-y flex-col items-center justify-center px-5 py-4 sm:py-6 sm:px-10 md:px-18"
+            className="relative flex flex-1 touch-pan-y flex-col items-center justify-center px-5 py-3 sm:px-10 sm:py-6 rail:px-18"
           >
             {/* Colossal edge-to-edge bleeding Allo wordmark behind the floating bottle */}
             <motion.div
@@ -362,11 +375,12 @@ export function TwelveIconsStage({
           </div>
 
           {/* BOTTOM FULL-WIDTH MAGNETIC 12-BOTTLE ARCHITECTURAL GALLERY LINEUP (ZERO BOXES!) */}
-          <div className="relative w-full px-4 pt-10 pb-8 sm:px-10 sm:pt-0 md:px-18">
+          <div className="relative w-full px-5 pt-4 pb-8 sm:px-10 sm:pt-0 rail:px-18">
             <div
               onPointerMove={handleLineupMove}
               onPointerLeave={() => setHoverLineIdx(null)}
-              className="mx-auto grid max-w-[1380px] grid-cols-6 items-end gap-1 border-b border-[#111211]/15 pb-3 sm:grid-cols-12 sm:gap-2"
+              style={{ backgroundColor: wallBg }}
+              className="mx-auto max-w-[1380px] border-b border-[#111211]/15 pb-3 max-sm:-mx-5 max-sm:scroll-strip max-sm:items-end max-sm:gap-2 max-sm:px-5 max-sm:pt-5 sm:grid sm:grid-cols-12 sm:items-end sm:gap-2"
             >
               {menus.map((menu, i) => {
                 const isSelected = i === safeIdx;
@@ -374,12 +388,15 @@ export function TwelveIconsStage({
                 const focusPos = hoverLineIdx !== null ? hoverLineIdx : safeIdx;
                 const dist = Math.abs(i - focusPos);
                 const wave = reduced ? 0 : Math.exp(-(dist * dist) / 2.2);
-                const scale = 1 + wave * 0.42;
-                const liftY = -(wave * 18);
+                const scale = phone ? (isSelected ? 1.16 : 0.96) : 1 + wave * 0.42;
+                const liftY = phone ? (isSelected ? -6 : 0) : -(wave * 18);
 
                 return (
                   <motion.button
                     key={menu.id}
+                    ref={(el) => {
+                      dockRefs.current[i] = el;
+                    }}
                     type="button"
                     onClick={() => {
                       if (isSelected) onOpenDetail(menu);
@@ -392,16 +409,16 @@ export function TwelveIconsStage({
                     aria-label={`${menu.name} (${i + 1} of ${total})`}
                     aria-pressed={isSelected}
                     animate={{
-                      scale: reduced ? (isSelected ? 1.12 : 1) : scale,
-                      y: reduced ? (isSelected ? -6 : 0) : liftY,
-                      opacity: isSelected ? 1 : 0.48 + wave * 0.48,
+                      scale: reduced ? (isSelected ? 1.1 : 1) : scale,
+                      y: reduced ? (isSelected ? -4 : 0) : liftY,
+                      opacity: isSelected ? 1 : phone ? 0.54 : 0.48 + wave * 0.48,
                     }}
                     transition={
                       reduced
                         ? { duration: 0.1 }
                         : { type: "spring", stiffness: 360, damping: 28, mass: 0.6 }
                     }
-                    className="group relative flex origin-bottom cursor-pointer flex-col items-center mix-blend-multiply focus-visible:outline-none"
+                    className="group relative flex origin-bottom shrink-0 cursor-pointer flex-col items-center mix-blend-multiply focus-visible:outline-none max-sm:w-[54px]"
                   >
                     {menu.image && (
                       <img
@@ -411,7 +428,16 @@ export function TwelveIconsStage({
                         height={240}
                         loading="eager"
                         draggable={false}
-                        className="h-[78px] w-full object-contain brightness-[1.06] contrast-[1.06] sm:h-[112px]"
+                        className="h-[68px] w-full object-contain brightness-[1.06] contrast-[1.06] sm:h-[112px]"
+                      />
+                    )}
+                    {phone && (
+                      <span
+                        aria-hidden="true"
+                        className={cx(
+                          "mt-1.5 h-[2.5px] w-5 rounded-pill transition-opacity duration-200",
+                          isSelected ? "bg-[#111211] opacity-100" : "opacity-0"
+                        )}
                       />
                     )}
                   </motion.button>
@@ -459,18 +485,18 @@ export function TwelveIconsStage({
           onPointerCancel={() => {
             dragStartX.current = null;
           }}
-          className="relative flex flex-1 cursor-grab touch-pan-y flex-col justify-between overflow-hidden px-5 py-6 sm:py-8 select-none active:cursor-grabbing sm:px-10 md:px-18"
+          className="relative flex flex-1 cursor-grab touch-pan-y flex-col justify-between overflow-hidden px-5 py-4 select-none active:cursor-grabbing sm:px-10 sm:py-8 rail:px-18"
         >
           {/* Full-bleed cropped bleeding typography */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 whitespace-nowrap text-center text-[clamp(96px,18vw,270px)] sm:whitespace-normal leading-[0.84] font-black tracking-[-0.06em] text-[#111211]/[0.065]"
+            className="pointer-events-none absolute inset-x-0 top-[44%] -translate-y-1/2 whitespace-nowrap text-center text-[clamp(88px,18vw,270px)] leading-[0.84] font-black tracking-[-0.06em] text-[#111211]/[0.065] sm:top-1/2 sm:whitespace-normal"
           >
             {active.name}
           </div>
 
           {/* Curved Orbital Bottle Wheel Floating Directly on Full-Bleed Mineral Canvas */}
-          <div className="relative my-auto flex h-[380px] w-full items-center justify-center sm:h-[510px]">
+          <div className="relative my-auto flex h-[340px] w-full items-center justify-center sm:h-[510px]">
             {menus.map((menu, i) => {
               let offset = i - safeIdx;
               if (offset > total / 2) offset -= total;
@@ -478,11 +504,11 @@ export function TwelveIconsStage({
               const abs = Math.abs(offset);
               if (abs > 3) return null;
 
-              const xPos = offset * (phone ? 138 : 245);
-              const yPos = abs * abs * 24;
-              const scale = abs === 0 ? 1.24 : abs === 1 ? 0.84 : abs === 2 ? 0.6 : 0.42;
+              const xPos = offset * (phone ? 148 : 245);
+              const yPos = abs * abs * (phone ? 18 : 24);
+              const scale = abs === 0 ? (phone ? 1.18 : 1.24) : abs === 1 ? 0.8 : abs === 2 ? 0.56 : 0.4;
               const rotate = offset * 4.5;
-              const opacity = abs === 0 ? 1 : abs === 1 ? 0.82 : abs === 2 ? 0.46 : 0.2;
+              const opacity = abs === 0 ? 1 : abs === 1 ? 0.72 : abs === 2 ? 0.36 : 0.14;
 
               return (
                 <motion.button
@@ -500,12 +526,13 @@ export function TwelveIconsStage({
                     rotate,
                     opacity,
                   }}
+                  style={{ zIndex: 20 - abs * 4 }}
                   transition={
                     reduced
                       ? { duration: 0.12 }
                       : { type: "spring", stiffness: 260, damping: 28, mass: 0.75 }
                   }
-                  className="absolute flex w-[200px] cursor-pointer flex-col items-center bg-transparent mix-blend-multiply sm:w-[330px]"
+                  className="absolute flex w-[210px] cursor-pointer flex-col items-center bg-transparent mix-blend-multiply sm:w-[330px]"
                 >
                   {menu.image && (
                     <img
@@ -514,13 +541,17 @@ export function TwelveIconsStage({
                       width={800}
                       height={800}
                       draggable={false}
-                      className="h-[240px] w-[200px] object-contain brightness-[1.06] contrast-[1.06] sm:h-[360px] sm:w-[360px]"
+                      className="h-[265px] w-[210px] object-contain brightness-[1.06] contrast-[1.06] sm:h-[360px] sm:w-[360px]"
                     />
                   )}
                 </motion.button>
               );
             })}
           </div>
+
+          <p className="relative z-20 mx-auto mb-3 max-w-[38ch] text-center text-xs font-medium text-[#111211]/65 sm:hidden">
+            {active.ingredients.slice(0, 4).join(" · ")}
+          </p>
 
           {/* Full-bleed Bottom Architectural Wheel Bar */}
           <div className="relative z-20 mx-auto flex w-full max-w-[1380px] items-center justify-between gap-3 border-t border-[#111211]/12 pt-5">
