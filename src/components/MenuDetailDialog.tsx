@@ -96,7 +96,8 @@ export function MenuDetailDialog({
             if (e.target === e.currentTarget) onClose();
           }}
           style={{ backgroundColor: "var(--scrim)" }}
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+          data-scroll-lock
+          className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4"
         >
           <motion.div
             key="dialog-panel"
@@ -108,10 +109,10 @@ export function MenuDetailDialog({
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 4 }}
             transition={{ duration: reduced ? 0.08 : 0.18, ease: EASE_OUT }}
             style={{ backgroundColor: "var(--surface)", isolation: "isolate" }}
-            className="flex max-h-[90dvh] w-full max-w-[860px] flex-col overflow-hidden rounded-floating border border-border bg-surface shadow-floating"
+            className="flex max-h-[calc(100dvh_-_var(--safe-t)_-_20px)] w-full max-w-[860px] flex-col overflow-hidden rounded-t-floating sm:max-h-[90dvh] sm:rounded-floating border border-border bg-surface shadow-floating"
           >
             {/* Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-surface px-6 py-4">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 bg-surface py-3 pr-3 pl-5 sm:flex-wrap sm:px-6 sm:py-4">
               <div className="min-w-0">
                 <h2
                   id="detail-dialog-title"
@@ -121,12 +122,12 @@ export function MenuDetailDialog({
                 >
                   {menu.name}
                 </h2>
-                <p className="text-xs text-muted">
+                <p className="truncate text-xs text-muted">
                   {menu.category}, {menu.subline}
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 {positionLabel && (
                   <span className="hidden font-mono text-xs text-muted sm:inline">
                     {positionLabel}
@@ -153,7 +154,7 @@ export function MenuDetailDialog({
                 <Link
                   href={`/drink/${menu.id}`}
                   onClick={onClose}
-                  className="pressable inline-flex h-control-sm items-center gap-1 rounded-pill bg-primary px-3.5 text-xs font-semibold text-on-primary whitespace-nowrap"
+                  className="pressable hidden h-control-sm items-center gap-1 rounded-pill bg-primary px-3.5 text-xs font-semibold text-on-primary whitespace-nowrap sm:inline-flex"
                 >
                   <span>Full page</span>
                   <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -163,7 +164,7 @@ export function MenuDetailDialog({
                   onClick={() => onToggleCompare(menu.id)}
                   aria-pressed={inCompare}
                   className={cx(
-                    "pressable inline-flex h-control-sm cursor-pointer items-center gap-1.5 rounded-pill border px-3.5 text-sm font-semibold whitespace-nowrap",
+                    "pressable hidden h-control-sm cursor-pointer items-center gap-1.5 rounded-pill border px-3.5 text-sm font-semibold whitespace-nowrap sm:inline-flex",
                     inCompare
                       ? "border-mark bg-mark-soft text-mark"
                       : "border-border bg-surface text-text [@media(hover:hover)_and_(pointer:fine)]:hover:border-border-hover"
@@ -189,7 +190,7 @@ export function MenuDetailDialog({
             </div>
 
             {/* Body */}
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-6 overflow-y-auto bg-surface p-5 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-[minmax(0,1fr)] min-h-0 gap-6 overflow-y-auto overscroll-contain bg-surface p-5 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
               {/* Left: Photo (only when real) + Facts (only known values) + Ingredients + Nutrients */}
               <div className="grid content-start gap-5">
                 <div className="flex flex-wrap items-start gap-4">
@@ -207,7 +208,7 @@ export function MenuDetailDialog({
                     </AnimatePresence>
                   )}
 
-                  <div className="grid min-w-[160px] flex-1 gap-3">
+                  <div className="grid min-w-[120px] flex-1 gap-3 sm:min-w-[160px]">
                     <div className="border-l border-border pl-3">
                       <div className="text-xs text-muted">Status</div>
                       <div className="text-sm font-semibold text-text">
@@ -337,6 +338,35 @@ export function MenuDetailDialog({
                   )}
                 </div>
               </div>
+            </div>
+
+            {/* Phones: the two actions sit under the thumb instead of crowding the title */}
+            <div className="flex shrink-0 gap-2 border-t border-border bg-surface px-5 pt-3 pb-[calc(12px_+_var(--safe-b))] sm:hidden">
+              <button
+                type="button"
+                onClick={() => onToggleCompare(menu.id)}
+                aria-pressed={inCompare}
+                className={cx(
+                  "pressable inline-flex h-control flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill border text-base font-semibold whitespace-nowrap",
+                  inCompare ? "border-mark bg-mark-soft text-mark" : "border-control-edge bg-surface text-text"
+                )}
+              >
+                <Bookmark
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  strokeWidth={1.75}
+                  fill={inCompare ? "currentColor" : "none"}
+                />
+                <span>{inCompare ? "In compare" : "Compare"}</span>
+              </button>
+              <Link
+                href={`/drink/${menu.id}`}
+                onClick={onClose}
+                className="pressable inline-flex h-control flex-1 items-center justify-center gap-1.5 rounded-pill bg-primary text-base font-semibold whitespace-nowrap text-on-primary"
+              >
+                <span>Full page</span>
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              </Link>
             </div>
           </motion.div>
         </motion.div>

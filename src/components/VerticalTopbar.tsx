@@ -58,7 +58,7 @@ interface VerticalTopbarProps {
  * - While scrolling (scrollY >= 96): Automatically FOLDS smoothly off-canvas into a razor-thin 6px
  *   scroll-progress edge spine + compact floating unfold handle so the viewport opens 100% edge-to-edge.
  * - Hovering the left edge or clicking the handle immediately unfolds the full architectural rail.
- * - Mobile (<md): Slim floating obsidian pill + left slide-out architectural drawer. */
+ * - Phones, upright or sideways (bar:): Slim floating obsidian pill + left slide-out architectural drawer. */
 export function VerticalTopbar({
   mode,
   reduced,
@@ -84,6 +84,8 @@ export function VerticalTopbar({
   const [themeOpen, setThemeOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const themeWrapRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -125,7 +127,12 @@ export function VerticalTopbar({
       if (e.key === "Escape") setMobileOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const trigger = menuButtonRef.current;
+    closeButtonRef.current?.focus({ preventScroll: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      trigger?.focus({ preventScroll: true });
+    };
   }, [mobileOpen]);
 
   const isFolded = scrolledDown && !hovered && !pinned && !themeOpen;
@@ -153,9 +160,11 @@ export function VerticalTopbar({
     <>
       {/* DESKTOP: Fold-on-Scroll 64px Left Architectural Vertical Topbar-Rail */}
       <div
-        onPointerEnter={() => setHovered(true)}
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") setHovered(true);
+        }}
         onPointerLeave={() => setHovered(false)}
-        className="fixed inset-y-0 left-0 z-50 hidden md:block"
+        className="fixed inset-y-0 left-0 z-50 hidden rail:block"
       >
         {/* Invisible 22px edge hot-zone so hovering left edge effortlessly unfolds rail while scrolled */}
         <div aria-hidden="true" className="fixed inset-y-0 left-0 w-[22px]" />
@@ -190,7 +199,7 @@ export function VerticalTopbar({
               <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 opacity-80" strokeWidth={2.2} />
               <span
                 style={verticalStyle}
-                className="text-[11px] font-bold tracking-wide text-[#F5F3EE]/85"
+                className="text-xs font-bold tracking-wide text-[#F5F3EE]/85"
               >
                 {mode === "home" ? activeChapterLabel : "Menu"}
               </span>
@@ -313,7 +322,7 @@ export function VerticalTopbar({
                     href={`/drink/${prevMenu.id}`}
                     aria-label={`Previous: ${prevMenu.name}`}
                     title={`Previous: ${prevMenu.name}`}
-                    className="pressable inline-flex h-9 w-9 items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
+                    className="pressable inline-flex h-row w-row items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
                   >
                     <ChevronLeft aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
                   </Link>
@@ -323,7 +332,7 @@ export function VerticalTopbar({
                     href={`/drink/${nextMenu.id}`}
                     aria-label={`Next: ${nextMenu.name}`}
                     title={`Next: ${nextMenu.name}`}
-                    className="pressable inline-flex h-9 w-9 items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
+                    className="pressable inline-flex h-row w-row items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
                   >
                     <ChevronRight aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
                   </Link>
@@ -340,7 +349,7 @@ export function VerticalTopbar({
                 onClick={onOpenSearch}
                 aria-label="Search drinks or ingredients"
                 title="Search (⌘K)"
-                className="pressable inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
+                className="pressable inline-flex h-row w-row cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
               >
                 <Search aria-hidden="true" className="h-4 w-4" strokeWidth={1.85} />
               </button>
@@ -353,7 +362,7 @@ export function VerticalTopbar({
               aria-label={soundOn ? "Mute sound effects" : "Enable sound effects"}
               title={soundOn ? "Mute sound" : "Enable sound"}
               className={cx(
-                "pressable inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill transition-colors",
+                "pressable inline-flex h-row w-row cursor-pointer items-center justify-center rounded-pill transition-colors",
                 soundOn
                   ? "bg-[#F5F3EE] text-[#090A09]"
                   : "bg-white/10 text-[#F5F3EE]/75 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]"
@@ -372,7 +381,7 @@ export function VerticalTopbar({
                 onClick={onOpenAbout}
                 aria-label="About this data"
                 title="Data & sources"
-                className="pressable inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE]/75 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]"
+                className="pressable inline-flex h-row w-row cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE]/75 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]"
               >
                 <Info aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
               </button>
@@ -389,7 +398,7 @@ export function VerticalTopbar({
                 aria-expanded={onSelectTheme ? themeOpen : undefined}
                 aria-haspopup={onSelectTheme ? "menu" : undefined}
                 title="Appearance"
-                className="pressable inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
+                className="pressable inline-flex h-row w-row cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
               >
                 <ThemeIcon aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
               </button>
@@ -447,43 +456,63 @@ export function VerticalTopbar({
         </motion.aside>
       </div>
 
-      {/* MOBILE (<md): Slim Floating Obsidian Capsule + Left Slide-Out Side Drawer */}
-      <div className="fixed inset-x-3 top-3 z-50 flex h-12 items-center justify-between gap-2 rounded-pill bg-[#090A09]/92 px-3.5 text-[#F5F3EE] shadow-floating backdrop-blur-md md:hidden">
+      {/* PHONES (bar:): Slim Floating Obsidian Capsule + Left Slide-Out Side Drawer */}
+      <div className="fixed top-[calc(12px_+_var(--safe-t))] right-[calc(12px_+_var(--safe-r))] left-[calc(12px_+_var(--safe-l))] z-50 flex h-13 items-center justify-between gap-2 rounded-pill bg-[#090A09]/92 pr-1.5 pl-4.5 text-[#F5F3EE] shadow-floating backdrop-blur-md rail:hidden">
         {mode === "home" ? (
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="min-w-0 truncate text-left"
+            className="flex h-control min-w-0 items-center truncate text-left"
           >
             {brandText}
           </button>
         ) : (
           <Link
             href="/"
-            className="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-bold text-[#F5F3EE]"
+            aria-label="Back to shopcase"
+            className="inline-flex h-control min-w-0 items-center gap-2 truncate text-sm font-bold text-[#F5F3EE]"
           >
             <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
-            <span className="truncate">the side : rejuve menu lab</span>
+            <span className="truncate">Shopcase</span>
           </Link>
         )}
 
         <div className="flex shrink-0 items-center gap-1.5">
+          {mode === "detail" && prevMenu && (
+            <Link
+              href={`/drink/${prevMenu.id}`}
+              aria-label={`Previous: ${prevMenu.name}`}
+              className="pressable inline-flex h-control-sm w-control-sm items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE]"
+            >
+              <ChevronLeft aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+            </Link>
+          )}
+          {mode === "detail" && nextMenu && (
+            <Link
+              href={`/drink/${nextMenu.id}`}
+              aria-label={`Next: ${nextMenu.name}`}
+              className="pressable inline-flex h-control-sm w-control-sm items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE]"
+            >
+              <ChevronRight aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+            </Link>
+          )}
           {mode === "home" && onOpenSearch && (
             <button
               type="button"
               onClick={onOpenSearch}
               aria-label="Search"
-              className="pressable inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE]"
+              className="pressable inline-flex h-control-sm w-control-sm cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE]"
             >
               <Search aria-hidden="true" className="h-4 w-4" strokeWidth={1.85} />
             </button>
           )}
           <button
             type="button"
+            ref={menuButtonRef}
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
-            className="pressable inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE]"
+            className="pressable inline-flex h-control-sm w-control-sm cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE]"
           >
             <Menu aria-hidden="true" className="h-4 w-4" strokeWidth={1.85} />
           </button>
@@ -502,7 +531,8 @@ export function VerticalTopbar({
             onClick={(e) => {
               if (e.target === e.currentTarget) setMobileOpen(false);
             }}
-            className="fixed inset-0 z-[60] bg-black/55 md:hidden"
+            data-scroll-lock
+            className="fixed inset-0 z-[60] bg-black/55 rail:hidden"
           >
             <motion.nav
               key="mobile-rail-drawer"
@@ -511,16 +541,17 @@ export function VerticalTopbar({
               animate={{ x: 0, opacity: 1 }}
               exit={reduced ? { opacity: 0 } : { x: "-100%" }}
               transition={{ duration: 0.22, ease: EASE_OUT }}
-              className="flex h-full w-[264px] flex-col justify-between bg-[#090A09] p-6 text-[#F5F3EE]"
+              className="flex h-full w-[min(300px,84vw)] flex-col justify-between gap-6 overflow-y-auto overscroll-contain bg-[#090A09] pt-[calc(20px_+_var(--safe-t))] pr-5 pb-[calc(20px_+_var(--safe-b))] pl-[calc(20px_+_var(--safe-l))] text-[#F5F3EE]"
             >
               <div className="grid gap-6">
                 <div className="flex items-center justify-between gap-2">
                   {brandText}
                   <button
                     type="button"
+                    ref={closeButtonRef}
                     onClick={() => setMobileOpen(false)}
                     aria-label="Close navigation menu"
-                    className="pressable inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE]"
+                    className="pressable inline-flex h-control-sm w-control-sm cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE]"
                   >
                     <X aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
                   </button>
@@ -543,7 +574,7 @@ export function VerticalTopbar({
                             "pressable flex h-11 cursor-pointer items-center justify-between rounded-pill px-4 text-left text-base font-bold",
                             isActive
                               ? "bg-[#F5F3EE] text-[#090A09]"
-                              : "text-[#F5F3EE]/75 hover:bg-white/10"
+                              : "text-[#F5F3EE]/75 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/10"
                           )}
                         >
                           <span>{ch.label}</span>
@@ -566,7 +597,7 @@ export function VerticalTopbar({
                       <Link
                         href={`/drink/${prevMenu.id}`}
                         onClick={() => setMobileOpen(false)}
-                        className="pressable flex h-10 items-center justify-between rounded-pill bg-white/10 px-4 text-xs font-bold text-[#F5F3EE]"
+                        className="pressable flex h-control items-center justify-between rounded-pill bg-white/10 px-4 text-xs font-bold text-[#F5F3EE]"
                       >
                         <span className="truncate">Prev: {prevMenu.name}</span>
                         <ChevronLeft aria-hidden="true" className="h-4 w-4 shrink-0" />
@@ -576,7 +607,7 @@ export function VerticalTopbar({
                       <Link
                         href={`/drink/${nextMenu.id}`}
                         onClick={() => setMobileOpen(false)}
-                        className="pressable flex h-10 items-center justify-between rounded-pill bg-white/10 px-4 text-xs font-bold text-[#F5F3EE]"
+                        className="pressable flex h-control items-center justify-between rounded-pill bg-white/10 px-4 text-xs font-bold text-[#F5F3EE]"
                       >
                         <span className="truncate">Next: {nextMenu.name}</span>
                         <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
@@ -590,7 +621,7 @@ export function VerticalTopbar({
                 <button
                   type="button"
                   onClick={onToggleSound}
-                  className="pressable flex h-10 cursor-pointer items-center justify-between rounded-pill bg-white/10 px-4 text-xs font-bold text-[#F5F3EE]"
+                  className="pressable flex h-control cursor-pointer items-center justify-between rounded-pill bg-white/10 px-4 text-xs font-bold text-[#F5F3EE]"
                 >
                   <span>Sound effects</span>
                   <span>{soundOn ? "On" : "Off"}</span>
@@ -604,7 +635,7 @@ export function VerticalTopbar({
                       onToggleThemeQuick?.();
                     }
                   }}
-                  className="pressable flex h-10 cursor-pointer items-center justify-between rounded-pill bg-white/10 px-4 text-xs font-bold text-[#F5F3EE]"
+                  className="pressable flex h-control cursor-pointer items-center justify-between rounded-pill bg-white/10 px-4 text-xs font-bold text-[#F5F3EE]"
                 >
                   <span>Appearance</span>
                   <span className="capitalize">{themeMode}</span>
@@ -616,7 +647,7 @@ export function VerticalTopbar({
                       setMobileOpen(false);
                       onOpenAbout();
                     }}
-                    className="pressable flex h-10 cursor-pointer items-center justify-between rounded-pill bg-white/10 px-4 text-xs font-bold text-[#F5F3EE]"
+                    className="pressable flex h-control cursor-pointer items-center justify-between rounded-pill bg-white/10 px-4 text-xs font-bold text-[#F5F3EE]"
                   >
                     <span>Data &amp; JSON</span>
                     <Info aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />

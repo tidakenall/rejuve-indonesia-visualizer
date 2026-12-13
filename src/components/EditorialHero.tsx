@@ -126,7 +126,9 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
   return (
     <section
       aria-label="the side : rejuve menu lab hero showcase"
-      onPointerEnter={() => setHovered(true)}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setHovered(true);
+      }}
       onPointerMove={handleMove}
       onPointerLeave={() => {
         setHovered(false);
@@ -170,6 +172,9 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
           />
         )}
 
+        {/* Phones: type sits over the splash itself, so the whole lower frame darkens */}
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,10,9,0.1)_0%,rgba(9,10,9,0.62)_42%,rgba(9,10,9,0.8)_100%)] sm:hidden" />
+
         {/* Cinematic soft directional scrim — keeps right-side liquid splash radiant while anchoring left type */}
         <div
           className="absolute inset-0"
@@ -188,7 +193,7 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
       </motion.div>
 
       {/* Center Monumental Typography Stage — Zero Boxes, Zero Outlines, Zero Ornaments */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-end px-6 pt-24 pb-12 sm:px-10 md:pt-14 md:pl-24">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-end px-5 pt-24 pb-8 sm:px-10 sm:pb-12 md:pl-24 rail:pt-14 bar:pt-[calc(88px_+_var(--safe-t))]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeMenu.id}
@@ -196,9 +201,9 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -16 }}
             transition={{ duration: 0.42, ease: EASE_OUT }}
-            className="grid max-w-[820px] gap-6"
+            className="grid max-w-[820px] grid-cols-[minmax(0,1fr)] gap-5 sm:gap-6"
           >
-            <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[#F5F3EE]/65">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-semibold text-[#F5F3EE]/75">
               <span>{activeMenu.category}</span>
               {activeMenu.sizes_ml && <span>{activeMenu.sizes_ml[0]} ml</span>}
               <span>
@@ -211,9 +216,9 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
               <KineticAlloTitle
                 text={activeMenu.name}
                 as="h1"
-                className="text-[clamp(56px,9.8vw,144px)] leading-[0.88] font-black tracking-[-0.05em] text-[#F5F3EE]"
+                className="text-[clamp(46px,9.8vw,144px)] leading-[0.88] font-black tracking-[-0.05em] text-[#F5F3EE]"
               />
-              <span className="text-[clamp(24px,3.2vw,46px)] leading-tight font-normal italic text-[#F5F3EE]/68">
+              <span className="text-[clamp(21px,3.2vw,46px)] leading-tight font-normal italic text-[#F5F3EE]/68">
                 {world.sublineMood}
               </span>
             </div>
@@ -223,20 +228,20 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
             </p>
 
             {/* Plain typographic ingredient readout */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm font-medium text-[#F5F3EE]/65">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm font-medium text-[#F5F3EE]/75">
               {activeMenu.ingredients.map((ing) => (
                 <span key={ing}>{ing}</span>
               ))}
             </div>
 
             {/* Direct primary & catalog CTAs */}
-            <div className="flex flex-wrap items-center gap-5 pt-2">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-2">
               <Link
                 href={`/drink/${activeMenu.id}`}
-                className="pressable inline-flex h-13 items-center gap-2.5 rounded-pill bg-[#F5F3EE] px-7 text-sm font-bold text-[#090A09] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white"
+                className="pressable inline-flex h-13 max-w-full items-center gap-2.5 rounded-pill bg-[#F5F3EE] px-6 sm:px-7 text-sm font-bold text-[#090A09] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white"
               >
-                <span>Explore {activeMenu.name}</span>
-                <ArrowUpRight aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+                <span className="truncate">Explore {activeMenu.name}</span>
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={2} />
               </Link>
 
               <button
@@ -254,11 +259,11 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
 
       {/* Bottom Functional 4-World Selector */}
       <div className="relative z-10 bg-gradient-to-t from-[#090A09] via-[#090A09]/80 to-transparent">
-        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 px-6 py-6 sm:px-10 md:pl-24">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 px-5 pt-4 pb-[calc(16px_+_var(--safe-b))] sm:px-10 sm:py-6 md:pl-24">
           <div
             role="tablist"
             aria-label="Featured menu chapters"
-            className="grid flex-1 grid-cols-2 gap-4 sm:grid-cols-4"
+            className="grid min-w-0 flex-1 grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4"
           >
             {HERO_WORLDS.map((w, i) => {
               const isActive = i === idx;
@@ -270,10 +275,10 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
                   aria-selected={isActive}
                   onClick={() => go(i)}
                   className={cx(
-                    "pressable relative cursor-pointer pt-3 text-left transition-opacity duration-200",
+                    "pressable relative min-w-0 cursor-pointer pt-3 text-left pointer-coarse:min-h-11 transition-opacity duration-200",
                     isActive
                       ? "text-[#F5F3EE] opacity-100"
-                      : "text-[#F5F3EE]/45 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]/85"
+                      : "text-[#F5F3EE]/65 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]/85"
                   )}
                 >
                   <span
@@ -306,7 +311,7 @@ export function EditorialHero({ menus, onJumpToCatalog }: EditorialHeroProps) {
             onClick={() => setPaused((p) => !p)}
             aria-label={paused ? "Play showcase" : "Pause showcase"}
             aria-pressed={paused}
-            className="pressable inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
+            className="pressable inline-flex h-control w-control shrink-0 cursor-pointer items-center justify-center rounded-pill bg-white/10 text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
           >
             {paused ? (
               <Play aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />

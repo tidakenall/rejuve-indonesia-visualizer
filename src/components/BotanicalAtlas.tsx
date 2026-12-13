@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import Link from "next/link";
@@ -28,7 +29,9 @@ import {
   UI_SPRING,
 } from "@/lib/constants";
 import { drawClosedSpline, sampleClosedSpline } from "@/lib/spline";
+import { compactPolarRadius, drawPolarLabel } from "@/lib/polarLabel";
 import { playSwitch, playTick } from "@/lib/sound";
+import { useCanvasStage } from "@/lib/useCanvasStage";
 import { cx } from "@/lib/cx";
 import type {
   BenefitPillar,
@@ -109,6 +112,8 @@ function ObsidianConstellationCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduced = usePrefersReducedMotion();
   const [resetTick, setResetTick] = useState(0);
+  const { width: W, compact, visibleRef } = useCanvasStage(canvasRef, 880, 620);
+  const H = compact ? 560 : 540;
 
   const topIngredients = useMemo(() => ingredients.slice(0, 14), [ingredients]);
   const nodesRef = useRef<SimNode[]>([]);
@@ -127,8 +132,6 @@ function ObsidianConstellationCanvas({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const W = 880;
-    const H = 540;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
@@ -137,11 +140,23 @@ function ObsidianConstellationCanvas({
     const cx = W / 2;
     const cy = H / 2;
 
+    /* Compact: the rings become a tall oval. Ingredients run down both sides with one at each
+     * end, pillars zigzag through the middle, so no two capsules share a spot on a phone. */
+    const tight = compact && W < 300;
+    const charW = tight ? 5.7 : 6.2;
+    const capPad = tight ? 14 : 20;
+    const sideX = W / 2 - (tight ? 40 : 55);
+    const ringA = compact ? { x: 64, y: 188 } : { x: 146, y: 116 };
+    const ringB = compact ? { x: sideX, y: 256 } : { x: 336, y: 214 };
+    const edgePad = compact ? 2 : 10;
+    const restLength = compact ? 150 : 185;
+    const pull = compact ? 0.0005 : 0.0022;
+
     const nodes: SimNode[] = [];
     pillars.forEach((p, i) => {
       const a = (Math.PI * 2 * i) / pillars.length - Math.PI / 2;
-      const hx = cx + Math.cos(a) * 146;
-      const hy = cy + Math.sin(a) * 116;
+      const hx = compact ? cx + (i % 2 ? 1 : -1) * (tight ? 4 : 8) : cx + Math.cos(a) * ringA.x;
+      const hy = compact ? cy + (i - (pillars.length - 1) / 2) * 52 : cy + Math.sin(a) * ringA.y;
       const label = PILLAR_COMPACT[p.key];
       nodes.push({
         id: p.key,
@@ -153,7 +168,7 @@ function ObsidianConstellationCanvas({
         vy: 0,
         homeX: hx,
         homeY: hy,
-        w: Math.max(82, label.length * 7.8 + 26),
+        w: compact ? label.length * charW + capPad : Math.max(82, label.length * 7.8 + 26),
         h: 30,
         colorIndex: i,
         phase: i * 0.9,
@@ -162,9 +177,25 @@ function ObsidianConstellationCanvas({
 
     topIngredients.forEach((ing, i) => {
       const a = (Math.PI * 2 * i) / topIngredients.length - Math.PI / 2 + 0.14;
-      const hx = cx + Math.cos(a) * 336;
-      const hy = cy + Math.sin(a) * 214;
-      const short = ing.name.length > 17 ? `${ing.name.slice(0, 16)}…` : ing.name;
+      const perSide = (topIngredients.length - 2) / 2;
+      const isEnd = i === 0 || i === perSide + 1;
+      const onRight = i <= perSide;
+      const row = onRight ? i - 1 : topIngredients.length - 1 - i;
+      const spread = (row - (perSide - 1) / 2) / Math.max(1, (perSide - 1) / 2);
+      const bow = sideX - Math.abs(spread) * 5;
+      const hx = !compact
+        ? cx + Math.cos(a) * ringB.x
+        : isEnd
+          ? cx
+          : cx + (onRight ? bow : -bow);
+      const hy = !compact
+        ? cy + Math.sin(a) * ringB.y
+        : isEnd
+          ? cy + (i === 0 ? -1 : 1) * (H / 2 - 24)
+          : cy + spread * 196;
+      const name = compact ? ing.name.replace(/^Organic (.)/, (_, c: string) => c.toUpperCase()) : ing.name;
+      const maxLen = tight ? 11 : compact ? 13 : 17;
+      const short = name.length > maxLen ? `${name.slice(0, maxLen - 1).trimEnd()}…` : name;
       nodes.push({
         id: ing.name,
         label: short,
@@ -175,7 +206,7 @@ function ObsidianConstellationCanvas({
         vy: 0,
         homeX: hx,
         homeY: hy,
-        w: Math.max(86, short.length * 7 + 24),
+        w: compact ? short.length * charW + capPad : Math.max(86, short.length * 7 + 24),
         h: 28,
         colorIndex: -1,
         phase: i * 0.65,
@@ -234,10 +265,10 @@ function ObsidianConstellationCanvas({
       ctx.strokeStyle = "rgba(245, 243, 238, 0.08)";
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, 146, 116, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, ringA.x, ringA.y, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.beginPath();
-      ctx.ellipse(cx, cy, 336, 214, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, ringB.x, ringB.y, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       // Central calibrated axis hairlines
@@ -306,7 +337,7 @@ function ObsidianConstellationCanvas({
         }
       }
 
-      ctx.font = '700 11.5px "Allo", ui-sans-serif, system-ui, sans-serif';
+      ctx.font = `700 ${tight ? 10.5 : 11.5}px "Allo", ui-sans-serif, system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
@@ -352,7 +383,7 @@ function ObsidianConstellationCanvas({
     };
 
     const tick = () => {
-      if (!document.hidden) {
+      if (!document.hidden && visibleRef.current) {
         t += 0.018;
         const byId = new Map(nodes.map((n) => [n.id, n]));
         const ptr = pointerRef.current;
@@ -364,7 +395,7 @@ function ObsidianConstellationCanvas({
             continue;
           }
           // Gentle continuous harmonic orbital breathing
-          const driftX = reduced ? 0 : Math.cos(t * 0.9 + n.phase) * 5.5;
+          const driftX = reduced ? 0 : Math.cos(t * 0.9 + n.phase) * (compact ? 2 : 5.5);
           const driftY = reduced ? 0 : Math.sin(t * 1.1 + n.phase) * 4.5;
           const targetX = n.homeX + driftX;
           const targetY = n.homeY + driftY;
@@ -390,14 +421,14 @@ function ObsidianConstellationCanvas({
             const dx = other.x - n.x;
             const dy = other.y - n.y;
             const dist = Math.hypot(dx, dy) || 1;
-            const stretch = dist - 185;
-            fx += (dx / dist) * stretch * 0.0022;
-            fy += (dy / dist) * stretch * 0.0022;
+            const stretch = dist - restLength;
+            fx += (dx / dist) * stretch * pull;
+            fy += (dy / dist) * stretch * pull;
           }
 
           n.vx = (n.vx + fx) * 0.84;
           n.vy = (n.vy + fy) * 0.84;
-          n.x = Math.max(n.w / 2 + 10, Math.min(W - n.w / 2 - 10, n.x + n.vx));
+          n.x = Math.max(n.w / 2 + edgePad, Math.min(W - n.w / 2 - edgePad, n.x + n.vx));
           n.y = Math.max(n.h / 2 + 10, Math.min(H - n.h / 2 - 10, n.y + n.vy));
         }
 
@@ -414,39 +445,45 @@ function ObsidianConstellationCanvas({
       cancelAnimationFrame(raf);
       drawRef.current = null;
     };
-  }, [topIngredients, pillars, strengthMap, reduced, resetTick]);
+  }, [topIngredients, pillars, strengthMap, reduced, resetTick, W, H, compact, visibleRef]);
 
   useEffect(() => {
     if (reduced) drawRef.current?.();
   }, [reduced, selectedId]);
 
-  const toCanvasCoords = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+  const toCanvasCoords = (e: ReactMouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
     const rect = canvas.getBoundingClientRect();
     return {
-      x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * 880,
-      y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * 540,
+      x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * W,
+      y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * H,
     };
   };
 
   const hitTest = (x: number, y: number): SimNode | null => {
     const nodes = nodesRef.current;
+    const slop = compact ? 8 : 0;
     for (let i = nodes.length - 1; i >= 0; i--) {
       const n = nodes[i];
-      if (x >= n.x - n.w / 2 && x <= n.x + n.w / 2 && y >= n.y - n.h / 2 && y <= n.y + n.h / 2) {
+      if (x >= n.x - n.w / 2 && x <= n.x + n.w / 2 && y >= n.y - n.h / 2 - slop && y <= n.y + n.h / 2 + slop) {
         return n;
       }
     }
     return null;
   };
 
+  const select = (hit: SimNode) => {
+    playTick(hit.kind === "pillar" ? 1 : 3);
+    onSelect(hit.id, hit.kind);
+  };
+
   const handlePointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const pt = toCanvasCoords(e);
     const hit = hitTest(pt.x, pt.y);
     if (!hit) return;
-    playTick(hit.kind === "pillar" ? 1 : 3);
-    onSelect(hit.id, hit.kind);
+    // Touch selects on click, so a scroll that starts on a capsule doesn't change the panel
+    if (e.pointerType === "mouse") select(hit);
     if (reduced) return;
     dragIdRef.current = hit.id;
     dragOffsetRef.current = { dx: hit.x - pt.x, dy: hit.y - pt.y };
@@ -459,26 +496,30 @@ function ObsidianConstellationCanvas({
     if (dragIdRef.current) {
       const n = nodesRef.current.find((x) => x.id === dragIdRef.current);
       if (n) {
-        n.x = Math.max(n.w / 2 + 10, Math.min(880 - n.w / 2 - 10, pt.x + dragOffsetRef.current.dx));
-        n.y = Math.max(n.h / 2 + 10, Math.min(540 - n.h / 2 - 10, pt.y + dragOffsetRef.current.dy));
+        n.x = Math.max(n.w / 2 + 10, Math.min(W - n.w / 2 - 10, pt.x + dragOffsetRef.current.dx));
+        n.y = Math.max(n.h / 2 + 10, Math.min(H - n.h / 2 - 10, pt.y + dragOffsetRef.current.dy));
       }
       return;
     }
+    if (e.pointerType !== "mouse") return;
     const hit = hitTest(pt.x, pt.y);
     hoverIdRef.current = hit?.id ?? null;
   };
 
   return (
-    <div className="atlas-coord-grid relative overflow-hidden rounded-[28px] bg-[#101110] p-3">
-      <div className="flex items-center justify-between px-3 pt-1 pb-2 text-xs text-[#F5F3EE]/55">
-        <span>Drag or flick any capsule to warp live filaments</span>
+    <div className="atlas-coord-grid relative overflow-hidden rounded-[28px] bg-[#101110] p-2 sm:p-3">
+      <div className="flex items-center justify-between gap-3 px-3 pt-1 pb-2 text-xs text-[#F5F3EE]/65">
+        <span>
+          <span className="pointer-coarse:hidden">Drag or flick any capsule to warp live filaments</span>
+          <span className="hidden pointer-coarse:inline">Tap a capsule to follow its links</span>
+        </span>
         <button
           type="button"
           onClick={() => {
             playSwitch();
             setResetTick((n) => n + 1);
           }}
-          className="pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-pill bg-white/10 px-3 font-bold text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
+          className="pressable inline-flex h-control-sm cursor-pointer shrink-0 items-center gap-1 rounded-pill bg-white/10 px-3 font-bold whitespace-nowrap text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
         >
           <RotateCcw aria-hidden="true" className="h-3 w-3" strokeWidth={2} />
           <span>Reset orbit</span>
@@ -492,6 +533,12 @@ function ObsidianConstellationCanvas({
         onPointerUp={() => {
           dragIdRef.current = null;
         }}
+        onClick={(e) => {
+          if ((e.nativeEvent as globalThis.PointerEvent).pointerType === "mouse") return;
+          const pt = toCanvasCoords(e);
+          const hit = hitTest(pt.x, pt.y);
+          if (hit) select(hit);
+        }}
         onPointerCancel={() => {
           dragIdRef.current = null;
         }}
@@ -502,7 +549,8 @@ function ObsidianConstellationCanvas({
         }}
         role="img"
         aria-label="Interactive obsidian botanical force-physics constellation"
-        className="block aspect-[880/540] w-full cursor-grab touch-none active:cursor-grabbing"
+        style={{ aspectRatio: `${W} / ${H}` }}
+        className="block w-full cursor-grab touch-pan-y active:cursor-grabbing"
       />
     </div>
   );
@@ -534,12 +582,12 @@ function DensityGravityCanvas({
   const reticleRef = useRef<{ x: number; y: number }>({ x: 320, y: 220 });
   const drawRef = useRef<(() => void) | null>(null);
 
-  const W = 760;
-  const H = 440;
-  const padL = 56;
-  const padR = 28;
-  const padT = 26;
-  const padB = 48;
+  const { width: W, compact, visibleRef } = useCanvasStage(canvasRef, 760, 580);
+  const H = compact ? Math.min(400, Math.max(300, W)) : 440;
+  const padL = compact ? 30 : 56;
+  const padR = compact ? 12 : 28;
+  const padT = compact ? 14 : 26;
+  const padB = compact ? 34 : 48;
 
   const project = (m: RejuveMenu) => {
     const cal = m.calories_250ml ?? bounds.minCal;
@@ -578,8 +626,8 @@ function DensityGravityCanvas({
       const sweetY = padT + (H - padT - padB) * 0.24;
       for (let rIdx = 0; rIdx < 5; rIdx++) {
         const phase = reduced ? rIdx * 0.2 : (t * 0.14 + rIdx * 0.2) % 1;
-        const rx = 44 + phase * 310;
-        const ry = 28 + phase * 195;
+        const rx = (44 + phase * 310) * (W / 760);
+        const ry = (28 + phase * 195) * (H / 440);
         ctx.beginPath();
         ctx.ellipse(sweetX, sweetY, rx, ry, -0.22, 0, Math.PI * 2);
         ctx.strokeStyle = `rgba(32, 180, 128, ${((1 - phase) * 0.2).toFixed(3)})`;
@@ -601,7 +649,7 @@ function DensityGravityCanvas({
       ctx.fillStyle = "rgba(245, 243, 238, 0.45)";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      for (const cal of [60, 140, 220, 300, 380]) {
+      for (const cal of compact ? [60, 140, 220, 300] : [60, 140, 220, 300, 380]) {
         const tx =
           padL +
           ((cal - bounds.minCal) / Math.max(1, bounds.maxCal - bounds.minCal)) *
@@ -612,7 +660,12 @@ function DensityGravityCanvas({
         ctx.moveTo(tx, padT);
         ctx.lineTo(tx, H - padB);
         ctx.stroke();
-        ctx.fillText(`${cal} kcal`, tx, H - 24);
+        ctx.fillText(compact ? `${cal}` : `${cal} kcal`, tx, H - padB / 2);
+      }
+
+      if (compact) {
+        ctx.textAlign = "right";
+        ctx.fillText("kcal", W - 2, H - padB / 2);
       }
 
       ctx.textAlign = "right";
@@ -627,7 +680,7 @@ function DensityGravityCanvas({
         ctx.moveTo(padL, ty);
         ctx.lineTo(W - padR, ty);
         ctx.stroke();
-        ctx.fillText(`${sc}`, padL - 10, ty);
+        ctx.fillText(`${sc}`, padL - (compact ? 6 : 10), ty);
       }
 
       const activeMenu = list.find((m) => m.id === focusedRef.current) ?? list[0];
@@ -642,15 +695,16 @@ function DensityGravityCanvas({
         const ry = reticleRef.current.y;
 
         // Luminous neighbor proximity tethers
+        const tether = compact ? 72 : 145;
         for (const m of list) {
           if (m.id === activeMenu.id) continue;
           const p = project(m);
           const dist = Math.hypot(p.x - rx, p.y - ry);
-          if (dist < 145) {
+          if (dist < tether) {
             ctx.beginPath();
             ctx.moveTo(rx, ry);
             ctx.lineTo(p.x, p.y);
-            ctx.strokeStyle = `rgba(245, 243, 238, ${((1 - dist / 145) * 0.28).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(245, 243, 238, ${((1 - dist / tether) * 0.28).toFixed(3)})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -688,7 +742,7 @@ function DensityGravityCanvas({
         const bobY = reduced ? 0 : Math.sin(t * 2 + i * 0.7) * 1.6;
         const col = CATEGORY_HEX[m.category] ?? "#F5F3EE";
         const isActive = activeMenu?.id === m.id;
-        const r = isActive ? 7.5 : 4.5 + ((m.total_benefit_score - 12) / 24) * 3.5;
+        const r = isActive ? 7.5 : (4.5 + ((m.total_benefit_score - 12) / 24) * 3.5) * (compact ? 0.8 : 1);
 
         // Soft radial luminous aura
         const aura = ctx.createRadialGradient(pt.x, pt.y + bobY, 0, pt.x, pt.y + bobY, r * 2.8);
@@ -711,7 +765,7 @@ function DensityGravityCanvas({
     };
 
     const loop = () => {
-      if (!document.hidden) {
+      if (!document.hidden && visibleRef.current) {
         t += 0.02;
         draw();
       }
@@ -725,13 +779,14 @@ function DensityGravityCanvas({
       cancelAnimationFrame(raf);
       drawRef.current = null;
     };
-  }, [bounds, reduced]);
+    // project() is derived from the same sizes listed here
+  }, [bounds, reduced, W, H, compact, visibleRef]);
 
   useEffect(() => {
     if (reduced) drawRef.current?.();
   }, [reduced, menus, focusedId]);
 
-  const handlePointer = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+  const handlePointer = (e: ReactMouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -739,7 +794,7 @@ function DensityGravityCanvas({
     const my = ((e.clientY - rect.top) / Math.max(1, rect.height)) * H;
 
     let bestId: string | null = null;
-    let bestD = 75;
+    let bestD = compact ? 48 : 75;
     for (const m of menus) {
       const p = project(m);
       const d = Math.hypot(p.x - mx, p.y - my);
@@ -758,10 +813,11 @@ function DensityGravityCanvas({
     <canvas
       ref={canvasRef}
       onPointerMove={handlePointer}
-      onPointerDown={handlePointer}
+      onClick={handlePointer}
       role="img"
       aria-label="Interactive 60fps gravity topography density field"
-      className="block aspect-[760/440] w-full cursor-crosshair touch-none"
+      style={{ aspectRatio: `${W} / ${H}` }}
+      className="block w-full cursor-crosshair touch-pan-y"
     />
   );
 }
@@ -806,11 +862,11 @@ function SpectrumAstrolabeCanvas({
   activePillarRef.current = activePillar;
   const drawRef = useRef<(() => void) | null>(null);
 
-  const W = 740;
-  const H = 540;
+  const { width: W, compact, visibleRef } = useCanvasStage(canvasRef, 740, 600);
+  const maxR = compact ? compactPolarRadius(W) : 186;
+  const H = compact ? (maxR + 42) * 2 : 540;
   const cx = W / 2;
   const cy = H / 2;
-  const maxR = 186;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -844,8 +900,8 @@ function SpectrumAstrolabeCanvas({
       for (let k = 0; k < 72; k++) {
         const a = (Math.PI * 2 * k) / 72;
         const major = k % 9 === 0;
-        const r1 = maxR + 12;
-        const r2 = maxR + (major ? 22 : 16);
+        const r1 = maxR + (compact ? 4 : 12);
+        const r2 = r1 + (compact ? (major ? 6 : 3) : major ? 10 : 4);
         ctx.beginPath();
         ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
         ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
@@ -873,18 +929,16 @@ function SpectrumAstrolabeCanvas({
         const isSel = i === activePIdx;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(a) * (maxR + 10), cy + Math.sin(a) * (maxR + 10));
+        ctx.lineTo(cx + Math.cos(a) * (maxR + (compact ? 4 : 10)), cy + Math.sin(a) * (maxR + (compact ? 4 : 10)));
         ctx.strokeStyle = isSel ? PILLAR_HEX[i % PILLAR_HEX.length] : "rgba(245,243,238,0.09)";
         ctx.lineWidth = isSel ? 1.8 : 1;
         ctx.stroke();
 
-        // Outer label position
-        const lx = cx + Math.cos(a) * (maxR + 46);
-        const ly = cy + Math.sin(a) * (maxR + 36);
-        ctx.textAlign = Math.cos(a) > 0.25 ? "left" : Math.cos(a) < -0.25 ? "right" : "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = isSel ? "#F5F3EE" : "rgba(245,243,238,0.52)";
-        ctx.fillText(PILLAR_COMPACT[pillars[i].key], lx, ly);
+        ctx.fillStyle = isSel ? "#F5F3EE" : "rgba(245,243,238,0.62)";
+        drawPolarLabel(ctx, PILLAR_COMPACT[pillars[i].key], a, cx, cy, maxR, compact, {
+          x: 46,
+          y: 36,
+        });
       }
 
       // 4. Ghosted secondary category harmonic splines for depth context
@@ -975,7 +1029,7 @@ function SpectrumAstrolabeCanvas({
     };
 
     const loop = () => {
-      if (!document.hidden) {
+      if (!document.hidden && visibleRef.current) {
         t += 0.02;
         draw();
       }
@@ -989,13 +1043,13 @@ function SpectrumAstrolabeCanvas({
       cancelAnimationFrame(raf);
       drawRef.current = null;
     };
-  }, [pillars, reduced]);
+  }, [pillars, reduced, W, H, cx, cy, maxR, compact, visibleRef]);
 
   useEffect(() => {
     if (reduced) drawRef.current?.();
   }, [reduced, activeCategory, activePillar, rows]);
 
-  const handlePointer = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+  const handlePointer = (e: ReactMouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -1015,18 +1069,22 @@ function SpectrumAstrolabeCanvas({
   };
 
   return (
-    <div className="atlas-coord-grid relative overflow-hidden rounded-[28px] bg-[#101110] p-4">
-      <div className="flex items-center justify-between px-2 pb-1 text-xs text-[#F5F3EE]/50">
-        <span>Sweep around the astrolabe to inspect each benefit axis</span>
-        <span className="font-bold text-[#F5F3EE]/75">{activeCategory}</span>
+    <div className="atlas-coord-grid relative overflow-hidden rounded-[28px] bg-[#101110] px-2 py-4 sm:p-4">
+      <div className="flex items-center justify-between gap-3 px-3 pb-2 text-xs text-[#F5F3EE]/65 sm:px-2 sm:pb-1">
+        <span>
+          <span className="pointer-coarse:hidden">Sweep around the astrolabe to inspect each benefit axis</span>
+          <span className="hidden pointer-coarse:inline">Tap an axis to inspect it</span>
+        </span>
+        <span className="text-right font-bold text-[#F5F3EE]/75">{activeCategory}</span>
       </div>
       <canvas
         ref={canvasRef}
         onPointerMove={handlePointer}
-        onPointerDown={handlePointer}
+        onClick={handlePointer}
         role="img"
         aria-label="Interactive 60fps polar botanical spectrum astrolabe"
-        className="block aspect-[740/540] w-full cursor-pointer touch-none"
+        style={{ aspectRatio: `${W} / ${H}` }}
+        className="block w-full cursor-pointer touch-pan-y"
       />
     </div>
   );
@@ -1048,6 +1106,7 @@ function LineageRiverCanvas({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduced = usePrefersReducedMotion();
+  const { visibleRef } = useCanvasStage(canvasRef, 440, 0);
   const activeRef = useRef(activeIngredient);
   activeRef.current = activeIngredient;
   const drawRef = useRef<(() => void) | null>(null);
@@ -1133,7 +1192,7 @@ function LineageRiverCanvas({
     };
 
     const loop = () => {
-      if (!document.hidden) {
+      if (!document.hidden && visibleRef.current) {
         t += 0.02;
         draw();
       }
@@ -1147,7 +1206,7 @@ function LineageRiverCanvas({
       cancelAnimationFrame(raf);
       drawRef.current = null;
     };
-  }, [ingredients, pillars, strengthMap, reduced]);
+  }, [ingredients, pillars, strengthMap, reduced, visibleRef]);
 
   useEffect(() => {
     if (reduced) drawRef.current?.();
@@ -1377,9 +1436,9 @@ export function BotanicalAtlas({
     <section
       id="atlas"
       aria-label="Botanical observatory atlas"
-      className="obsidian-chapter relative scroll-mt-6 overflow-hidden bg-[#090A09] py-20 text-[#F5F3EE] sm:py-28"
+      className="obsidian-chapter relative overflow-hidden bg-[#090A09] py-20 rail:scroll-mt-6 text-[#F5F3EE] sm:py-28"
     >
-      <div className="mx-auto grid max-w-[1380px] gap-10 px-6 sm:px-10 md:px-18">
+      <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-7 px-5 sm:gap-10 sm:px-10 md:px-18">
         {/* Monumental Observatory Header + 4-Lens Architectural Switcher */}
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="grid gap-2">
@@ -1396,7 +1455,7 @@ export function BotanicalAtlas({
           <div
             role="tablist"
             aria-label="Atlas observatory lenses"
-            className="inline-flex flex-wrap items-center gap-1 rounded-pill bg-[#141514] p-1"
+            className="grid grid-cols-2 items-center gap-1 rounded-[26px] bg-[#141514] p-1 max-sm:w-full sm:inline-flex sm:flex-wrap sm:rounded-pill"
           >
             {LENSES.map((item) => {
               const isActive = lens === item.id;
@@ -1412,7 +1471,7 @@ export function BotanicalAtlas({
                     setLens(item.id);
                   }}
                   className={cx(
-                    "pressable relative inline-flex h-10 cursor-pointer items-center gap-2 rounded-pill px-4 text-xs font-bold whitespace-nowrap transition-colors",
+                    "pressable relative inline-flex h-control cursor-pointer items-center gap-2 rounded-pill px-3 text-xs font-bold whitespace-nowrap transition-colors max-sm:justify-center sm:px-4",
                     isActive
                       ? "text-[#090A09]"
                       : "text-[#F5F3EE]/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]"
@@ -1446,14 +1505,14 @@ export function BotanicalAtlas({
               onSelect={(id, kind) => setConstellationFocus({ id, kind })}
             />
 
-            <div className="flex flex-col justify-between gap-6 rounded-[28px] bg-[#121312] p-6 sm:p-7">
+            <div className="flex flex-col justify-between gap-6 rounded-[28px] bg-[#121312] p-5 sm:p-7">
               <div className="grid gap-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-[#F5F3EE]/50">
                       {constellationData.subtitle}
                     </div>
-                    <h3 className="allo-display mt-1 truncate text-[clamp(26px,3vw,36px)] leading-tight font-black tracking-[-0.03em] text-[#F5F3EE]">
+                    <h3 className="allo-display mt-1 text-[clamp(26px,3vw,36px)] sm:truncate leading-tight font-black tracking-[-0.03em] text-[#F5F3EE]">
                       {constellationData.title}
                     </h3>
                   </div>
@@ -1471,7 +1530,7 @@ export function BotanicalAtlas({
                   {constellationData.pillarScores.slice(0, 6).map((item, idx) => (
                     <div
                       key={item.key}
-                      className="grid grid-cols-[118px_minmax(0,1fr)_32px] items-center gap-3 text-xs"
+                      className="grid grid-cols-[100px_minmax(0,1fr)_24px] sm:grid-cols-[118px_minmax(0,1fr)_32px] items-center gap-3 text-xs"
                     >
                       <span className="truncate font-semibold text-[#F5F3EE]/78">
                         {PILLAR_COMPACT[item.key as BenefitPillarKey] ?? item.key}
@@ -1553,14 +1612,14 @@ export function BotanicalAtlas({
          * ============================================================ */}
         {lens === "density" && (
           <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-            <div className="atlas-coord-grid flex flex-col gap-4 rounded-[28px] bg-[#101110] p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-1.5">
+            <div className="atlas-coord-grid flex min-w-0 flex-col gap-4 rounded-[28px] bg-[#101110] p-3 sm:p-6">
+              <div className="flex min-w-0 flex-col justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <div className="scroll-strip items-center gap-1.5 max-sm:-mx-3 max-sm:px-3 sm:flex-wrap">
                   <button
                     type="button"
                     onClick={() => setDensityCategory("all")}
                     className={cx(
-                      "pressable h-8 cursor-pointer rounded-pill px-3.5 text-xs font-bold transition-colors",
+                      "pressable h-control-sm shrink-0 cursor-pointer whitespace-nowrap rounded-pill px-3.5 text-xs font-bold transition-colors",
                       densityCategory === "all"
                         ? "bg-[#F5F3EE] text-[#090A09]"
                         : "bg-white/10 text-[#F5F3EE]/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
@@ -1580,7 +1639,7 @@ export function BotanicalAtlas({
                         type="button"
                         onClick={() => setDensityCategory(active ? "all" : cat)}
                         className={cx(
-                          "pressable h-8 cursor-pointer rounded-pill px-3 text-xs font-bold transition-colors",
+                          "pressable h-control-sm shrink-0 cursor-pointer whitespace-nowrap rounded-pill px-3 text-xs font-bold transition-colors",
                           active
                             ? "bg-[#F5F3EE] text-[#090A09]"
                             : "bg-white/10 text-[#F5F3EE]/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
@@ -1591,7 +1650,7 @@ export function BotanicalAtlas({
                     );
                   })}
                 </div>
-                <span className="text-xs font-semibold text-[#F5F3EE]/50">
+                <span className="text-xs font-semibold text-[#F5F3EE]/65 max-sm:hidden">
                   Magnetic reticle locks nearest formula
                 </span>
               </div>
@@ -1605,14 +1664,14 @@ export function BotanicalAtlas({
             </div>
 
             {densityMenu && (
-              <div className="flex flex-col justify-between gap-5 rounded-[28px] bg-[#F5F3EE] p-6 text-[#111211] sm:p-7">
+              <div className="flex flex-col justify-between gap-5 rounded-[28px] bg-[#F5F3EE] p-5 text-[#111211] sm:p-7">
                 <div className="grid gap-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <span className="text-xs font-semibold text-[#111211]/55">
                         {densityMenu.category}
                       </span>
-                      <h3 className="allo-display truncate text-2xl font-black tracking-tight text-[#111211]">
+                      <h3 className="allo-display text-2xl leading-tight sm:truncate font-black tracking-tight text-[#111211]">
                         {densityMenu.name}
                       </h3>
                     </div>
@@ -1627,8 +1686,8 @@ export function BotanicalAtlas({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 items-center gap-3 rounded-[22px] bg-[#ECE7DD] p-4">
-                    <div className="flex aspect-square items-center justify-center">
+                  <div className="grid grid-cols-1 items-center gap-3 rounded-[22px] bg-[#ECE7DD] p-4 sm:grid-cols-2">
+                    <div className="mx-auto flex aspect-square items-center justify-center max-sm:h-40">
                       <AnimatePresence mode="wait" initial={false}>
                         {densityMenu.image ? (
                           <motion.img
@@ -1660,7 +1719,7 @@ export function BotanicalAtlas({
                             color: PILLAR_COLOR[densityMenu.top_benefit] ?? "#2A78D6",
                           },
                         ]}
-                        size={180}
+                        size={260}
                         ariaLabel={`${densityMenu.name} benefit radar`}
                       />
                     </div>
@@ -1675,13 +1734,13 @@ export function BotanicalAtlas({
                   <button
                     type="button"
                     onClick={() => onOpenDetail(densityMenu)}
-                    className="pressable inline-flex h-10 flex-1 cursor-pointer items-center justify-center rounded-pill bg-[#E6E0D4] px-4 text-xs font-bold text-[#111211]"
+                    className="pressable inline-flex h-control flex-1 cursor-pointer items-center justify-center rounded-pill bg-[#E6E0D4] px-4 text-xs font-bold text-[#111211]"
                   >
                     Quick peek
                   </button>
                   <Link
                     href={`/drink/${densityMenu.id}`}
-                    className="pressable inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-pill bg-[#111211] px-4 text-xs font-bold text-[#F5F3EE]"
+                    className="pressable inline-flex h-control flex-1 items-center justify-center gap-1.5 rounded-pill bg-[#111211] px-4 text-xs font-bold text-[#F5F3EE]"
                   >
                     <span>Open dossier</span>
                     <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
@@ -1696,9 +1755,9 @@ export function BotanicalAtlas({
          * LENS 3: 60FPS POLAR SPECTRUM BLOOM ASTROLABE (ZERO RECTANGLES!)
          * ============================================================ */}
         {lens === "spectrum" && (
-          <div className="grid gap-5">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
             {/* Sleek borderless category selector strip */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="scroll-strip items-center gap-2 max-sm:-mx-5 max-sm:px-5 sm:flex-wrap">
               {spectrumRows.map((row) => {
                 const isSelected = spectrumCat === row.category;
                 const col = CATEGORY_HEX[row.category] ?? "#F5F3EE";
@@ -1712,7 +1771,7 @@ export function BotanicalAtlas({
                     }}
                     style={isSelected ? { backgroundColor: col, color: "#090A09" } : undefined}
                     className={cx(
-                      "pressable inline-flex h-9 cursor-pointer items-center gap-2 rounded-pill px-4 text-xs font-extrabold transition-colors",
+                      "pressable inline-flex h-row shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-pill px-4 text-xs font-extrabold transition-colors",
                       !isSelected &&
                         "bg-[#151615] text-[#F5F3EE]/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#1F211F] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]"
                     )}
@@ -1734,7 +1793,7 @@ export function BotanicalAtlas({
               />
 
               {/* Right: Live Category Champion Specimen Plate */}
-              <div className="flex flex-col justify-between gap-6 rounded-[28px] bg-[#F5F3EE] p-6 text-[#111211] sm:p-7">
+              <div className="flex flex-col justify-between gap-6 rounded-[28px] bg-[#F5F3EE] p-5 text-[#111211] sm:p-7">
                 <div className="grid gap-5">
                   <div>
                     <div className="text-xs font-semibold text-[#111211]/55">
@@ -1769,7 +1828,7 @@ export function BotanicalAtlas({
                         <div className="text-xs font-semibold text-[#111211]/55">
                           Axis champion
                         </div>
-                        <div className="truncate text-xl font-black tracking-tight text-[#111211]">
+                        <div className="text-lg leading-tight font-black sm:truncate sm:text-xl tracking-tight text-[#111211]">
                           {activeSpectrumSummary.champ.name}
                         </div>
                         <div className="mt-0.5 text-xs font-bold italic text-[#111211]/65">
@@ -1786,7 +1845,7 @@ export function BotanicalAtlas({
                     <button
                       type="button"
                       onClick={() => onOpenDetail(activeSpectrumSummary.champ!)}
-                      className="pressable inline-flex h-10 flex-1 cursor-pointer items-center justify-center rounded-pill bg-[#E6E0D4] px-4 text-xs font-bold text-[#111211]"
+                      className="pressable inline-flex h-control flex-1 cursor-pointer items-center justify-center rounded-pill bg-[#E6E0D4] px-4 text-xs font-bold text-[#111211]"
                     >
                       Inspect champion
                     </button>
@@ -1799,7 +1858,7 @@ export function BotanicalAtlas({
                         activeSpectrumSummary.pillar
                       )
                     }
-                    className="pressable inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill bg-[#111211] px-4 text-xs font-bold text-[#F5F3EE]"
+                    className="pressable inline-flex h-control flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill bg-[#111211] px-4 text-xs font-bold text-[#F5F3EE]"
                   >
                     <span>Explore group</span>
                     <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
@@ -1814,19 +1873,21 @@ export function BotanicalAtlas({
          * LENS 4: 60FPS FLOWING BOTANICAL LINEAGE RIVER
          * ============================================================ */}
         {lens === "lineage" && activeLineageStat && (
-          <div className="grid gap-6 rounded-[28px] bg-[#101110] p-6 sm:p-8">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 rounded-[28px] bg-[#101110] p-4 sm:p-8">
             <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[220px_minmax(0,1fr)_220px]">
-              <div className="grid gap-1.5">
+              <div className="scroll-strip gap-1.5 max-lg:-mx-4 max-lg:px-4 max-lg:sm:-mx-8 max-lg:sm:px-8 lg:grid">
                 {lineageTop.map((ing) => {
                   const active = ing.name === activeLineageStat.name;
                   return (
                     <button
                       key={ing.name}
                       type="button"
-                      onPointerEnter={() => setLineageIngredient(ing.name)}
+                      onPointerEnter={(e) => {
+                        if (e.pointerType === "mouse") setLineageIngredient(ing.name);
+                      }}
                       onClick={() => setLineageIngredient(ing.name)}
                       className={cx(
-                        "pressable flex h-9 cursor-pointer items-center justify-between gap-2 rounded-pill px-3.5 text-left text-xs font-bold transition-colors",
+                        "pressable flex h-row cursor-pointer items-center justify-between gap-2 max-lg:shrink-0 rounded-pill px-3.5 text-left text-xs font-bold transition-colors",
                         active
                           ? "bg-[#F5F3EE] text-[#090A09]"
                           : "bg-white/[0.05] text-[#F5F3EE]/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/12 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#F5F3EE]"
@@ -1848,7 +1909,7 @@ export function BotanicalAtlas({
                 />
               </div>
 
-              <div className="grid gap-2">
+              <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
                 {dataset.benefit_pillars.map((p, idx) => {
                   const val = strengthMap.get(activeLineageStat.name)?.[p.key] ?? 0;
                   return (
@@ -1856,7 +1917,7 @@ export function BotanicalAtlas({
                       key={p.key}
                       type="button"
                       onClick={() => onFilterCategoryPillar("all", p.key)}
-                      className="pressable flex h-11 cursor-pointer items-center justify-between gap-3 rounded-[14px] bg-white/[0.05] px-3.5 text-left transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/12"
+                      className="pressable flex h-11 cursor-pointer items-center justify-between min-w-0 gap-2 rounded-[14px] bg-white/[0.05] px-3.5 text-left transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/12"
                     >
                       <span className="truncate text-xs font-bold text-[#F5F3EE]">
                         {PILLAR_COMPACT[p.key]}
@@ -1882,7 +1943,7 @@ export function BotanicalAtlas({
                   <button
                     type="button"
                     onClick={() => onFilterIngredient(activeLineageStat.name)}
-                    className="pressable inline-flex h-8 cursor-pointer items-center gap-1 rounded-pill bg-[#F5F3EE] px-3.5 text-xs font-bold text-[#090A09]"
+                    className="pressable inline-flex h-control-sm cursor-pointer items-center gap-1 rounded-pill bg-[#F5F3EE] px-3.5 text-xs font-bold text-[#090A09]"
                   >
                     <span>Filter collection</span>
                     <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />

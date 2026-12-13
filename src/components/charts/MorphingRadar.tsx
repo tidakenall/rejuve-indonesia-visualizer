@@ -62,7 +62,7 @@ export function MorphingRadar({ pillars, series, size = 300, ariaLabel }: Morphi
     <div className="grid gap-1.5">
       <div className="relative mx-auto w-full" style={{ maxWidth: size }}>
         <svg
-          viewBox={`0 0 ${vb} ${vb}`}
+          viewBox={`0 40 ${vb} ${vb - 76}`}
           className="block h-auto w-full overflow-visible"
           role="img"
           aria-label={ariaLabel}
@@ -114,7 +114,9 @@ export function MorphingRadar({ pillars, series, size = 300, ariaLabel }: Morphi
                     fill: isHover ? "var(--text)" : "var(--text-muted)",
                   }}
                   onPointerEnter={() => setHoveredIdx(i)}
-                  onPointerLeave={() => setHoveredIdx(null)}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType === "mouse") setHoveredIdx(null);
+                  }}
                 >
                   {PILLAR_COMPACT[p.key]}
                 </text>
@@ -170,13 +172,14 @@ export function MorphingRadar({ pillars, series, size = 300, ariaLabel }: Morphi
                 fill="transparent"
                 className="cursor-pointer"
                 onPointerEnter={() => setHoveredIdx(i)}
-                onPointerLeave={() => setHoveredIdx(null)}
+                onPointerLeave={(e) => {
+                    if (e.pointerType === "mouse") setHoveredIdx(null);
+                  }}
               >
                 <title>
-                  {p.key}:{" "}
-                  {series
+                  {`${p.key}: ${series
                     .map((s) => `${s.menu.name} ${s.menu.benefit_scores[p.key] ?? 0}/5`)
-                    .join(", ")}
+                    .join(", ")}`}
                 </title>
               </rect>
             );

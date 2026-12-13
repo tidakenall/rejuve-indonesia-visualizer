@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowDown, ArrowUp, Check, RotateCcw, X } from "lucide-react";
 import { CustomSelect, type CustomSelectOption } from "@/components/ui/CustomSelect";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
+import { PHONE_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import { EASE_OUT, PILLAR_COLOR, PILLAR_COMPACT } from "@/lib/constants";
 import { cx } from "@/lib/cx";
 import type { AvailabilityStatus, BenefitPillar, BenefitPillarKey } from "@/lib/types";
@@ -45,7 +46,7 @@ const STATUS_ITEMS: Array<{ id: StatusFilter; label: string }> = [
 ];
 
 /* ui-satung slide-over Filter Sheet (patterns.md lines 63-73):
- * - 380px right drawer, 20px left radius, 100% opaque bg-surface
+ * - 380px right drawer, bottom sheet on phones, 100% opaque bg-surface
  * - Every change applies immediately; footer closes or clears all */
 export function FilterSheet({
   open,
@@ -74,6 +75,8 @@ export function FilterSheet({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const reduced = usePrefersReducedMotion();
+  const phone = useMediaQuery(PHONE_QUERY);
+  const offstage = phone ? { x: 0, y: "100%" } : { x: 380, y: 0 };
 
   useEffect(() => {
     if (open) {
@@ -140,19 +143,20 @@ export function FilterSheet({
             if (e.target === e.currentTarget) onClose();
           }}
           style={{ backgroundColor: "var(--scrim)" }}
-          className="fixed inset-0 z-[60] flex justify-end"
+          data-scroll-lock
+          className="fixed inset-0 z-[60] flex justify-end max-sm:items-end"
         >
           <motion.aside
             key="filter-panel"
             role="dialog"
             aria-modal="true"
             aria-labelledby="filter-sheet-title"
-            initial={reduced ? { opacity: 0 } : { x: 380 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={reduced ? { opacity: 0 } : { x: 380 }}
+            initial={reduced ? { opacity: 0 } : offstage}
+            animate={{ x: 0, y: 0, opacity: 1 }}
+            exit={reduced ? { opacity: 0 } : offstage}
             transition={{ duration: reduced ? 0.08 : 0.24, ease: EASE_OUT }}
             style={{ backgroundColor: "var(--surface)", isolation: "isolate" }}
-            className="flex h-full w-full max-w-[380px] flex-col rounded-l-floating border-l border-border bg-surface shadow-floating"
+            className="flex max-h-[calc(100dvh_-_var(--safe-t)_-_20px)] w-full flex-col rounded-t-floating border-border sm:h-full sm:max-h-none sm:max-w-[380px] sm:rounded-l-floating sm:rounded-tr-none sm:border-l bg-surface shadow-floating"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
@@ -175,7 +179,7 @@ export function FilterSheet({
             </div>
 
             {/* Sections separated by hairlines */}
-            <div className="grid flex-1 content-start gap-5 overflow-y-auto px-5 py-5">
+            <div className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto overscroll-contain px-5 py-5 max-sm:min-h-[360px]">
               {/* Sort */}
               <div className="grid gap-2">
                 <span className="text-xs font-semibold text-muted">Sort</span>
@@ -295,7 +299,7 @@ export function FilterSheet({
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-4">
+            <div className="flex items-center justify-between gap-3 border-t border-border px-5 pt-4 pb-[calc(16px_+_var(--safe-b))]">
               <button
                 type="button"
                 disabled={activeCount === 0}

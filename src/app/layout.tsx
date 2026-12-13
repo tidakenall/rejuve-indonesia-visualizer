@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 
@@ -9,6 +9,16 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.svg",
   },
+};
+
+/* Draw under the notch and home indicator; fixed chrome pads itself back with --safe-*.
+ * Every page opens on the obsidian hero, so the browser bar matches it in both themes. */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: "#090a09",
 };
 
 /* Pre-paint theme script via Next.js beforeInteractive (prevents FOUC & avoids App Router <head> hydration drift). */

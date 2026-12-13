@@ -71,7 +71,7 @@ export function HoverRevealIndex({
                 height={640}
                 className="bottle-cutout h-[230px] w-[230px] object-contain"
               />
-              <div className="mt-1 flex items-baseline justify-between gap-2 px-1 text-[11px] font-bold text-[#111211]">
+              <div className="mt-1 flex items-baseline justify-between gap-2 px-1 text-xs font-bold text-[#111211]">
                 <span className="truncate">{hoveredMenu.name}</span>
                 <span className="shrink-0 opacity-60">
                   {hoveredMenu.calories_250ml !== null ? `${hoveredMenu.calories_250ml} kcal` : ""}
@@ -88,7 +88,8 @@ export function HoverRevealIndex({
           return (
             <li
               key={m.id}
-              onPointerEnter={() => {
+              onPointerEnter={(e) => {
+                if (e.pointerType !== "mouse") return;
                 setHoveredMenu(m);
                 playTick(idx % 6);
               }}
@@ -96,18 +97,18 @@ export function HoverRevealIndex({
             >
               <div
                 className={cx(
-                  "flex flex-wrap items-center justify-between gap-4 py-5 pr-4 transition-[padding] duration-200 sm:pr-6",
-                  idx % 2 === 1 ? "pl-4 sm:pl-14" : "pl-4 sm:pl-6"
+                  "flex items-center justify-between gap-2 py-3 transition-[padding] duration-200 sm:gap-4 sm:py-5 sm:pr-6",
+                  idx % 2 === 1 ? "sm:pl-14" : "sm:pl-6"
                 )}
               >
                 <Link
                   href={`/drink/${m.id}`}
-                  className="flex min-w-0 flex-1 items-baseline gap-5 text-current sm:gap-8"
+                  className="flex min-w-0 flex-1 items-baseline gap-2 py-2 text-current sm:py-0 sm:gap-8"
                 >
-                  <span className="w-7 shrink-0 text-xs font-bold opacity-45 group-hover:opacity-75">
+                  <span className="w-7 shrink-0 text-xs font-bold opacity-65 group-hover:opacity-75">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
-                  <span className="allo-display min-w-0 truncate text-[22px] leading-tight font-extrabold text-current sm:text-[32px]">
+                  <span className="allo-display min-w-0 text-lg sm:truncate leading-tight font-extrabold text-current sm:text-[32px]">
                     {m.name}
                   </span>
                   <span className="hidden truncate text-xs opacity-60 group-hover:opacity-80 xl:inline">
@@ -115,7 +116,7 @@ export function HoverRevealIndex({
                   </span>
                 </Link>
 
-                <div className="flex shrink-0 items-center gap-4 text-current sm:gap-6">
+                <div className="flex shrink-0 items-center gap-1 text-current sm:gap-6">
                   <span className="hidden text-xs font-medium opacity-65 group-hover:opacity-85 md:inline">
                     {m.category}
                   </span>
@@ -132,8 +133,8 @@ export function HoverRevealIndex({
                     aria-pressed={inCompare}
                     aria-label={inCompare ? `Remove ${m.name}` : `Compare ${m.name}`}
                     className={cx(
-                      "pressable inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill text-current transition-opacity",
-                      inCompare ? "opacity-100" : "opacity-45 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-100"
+                      "pressable inline-flex h-control-sm w-control-sm cursor-pointer items-center justify-center rounded-pill text-current transition-opacity",
+                      inCompare ? "opacity-100" : "opacity-70 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-100"
                     )}
                   >
                     <Bookmark
@@ -147,7 +148,7 @@ export function HoverRevealIndex({
                   <Link
                     href={`/drink/${m.id}`}
                     aria-label={`Open ${m.name}`}
-                    className="inline-flex h-8 w-8 items-center justify-center text-current opacity-55 transition-transform duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
+                    className="hidden h-8 w-8 items-center justify-center text-current opacity-55 sm:inline-flex transition-transform duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
                   >
                     <ArrowUpRight aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
                   </Link>

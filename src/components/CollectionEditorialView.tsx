@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
+import { TOUCH_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import { EASE_OUT, PILLAR_COMPACT } from "@/lib/constants";
 import { playTick } from "@/lib/sound";
 import { cx } from "@/lib/cx";
@@ -67,20 +68,21 @@ function mineralCurtainForMenu(menu: RejuveMenu): string {
  *   4. Live 8-bar botanical potency micro-spectrum animates along the bay floor */
 export function CollectionEditorialView({ menus }: CollectionEditorialViewProps) {
   const reduced = usePrefersReducedMotion();
+  const touch = useMediaQuery(TOUCH_QUERY);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const studioMenus = menus.filter((m) => Boolean(m.image));
   const archiveMenus = menus.filter((m) => !m.image);
 
   return (
-    <div className="grid gap-20 sm:gap-24">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-16 sm:gap-24">
       {/* =================================================================
        * TIER 1: UNIFIED 3-COLUMN SWISS ARCHITECTURAL STUDIO BAYS
        * ================================================================= */}
       {studioMenus.length > 0 && (
         <div
           onPointerLeave={() => setHoveredId(null)}
-          className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-16"
+          className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-16"
         >
           {studioMenus.map((menu, i) => {
             const isHovered = hoveredId === menu.id;
@@ -91,7 +93,8 @@ export function CollectionEditorialView({ menus }: CollectionEditorialViewProps)
             return (
               <article
                 key={menu.id}
-                onPointerEnter={() => {
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "mouse") return;
                   setHoveredId(menu.id);
                   playTick(i % 6);
                 }}
@@ -162,20 +165,20 @@ export function CollectionEditorialView({ menus }: CollectionEditorialViewProps)
                   <div
                     aria-hidden="true"
                     className={cx(
-                      "pointer-events-none absolute inset-x-5 bottom-4 flex items-end justify-between gap-2 transition-opacity duration-300",
-                      isHovered ? "opacity-100" : "opacity-0"
+                      "pointer-events-none absolute inset-x-3 bottom-3 flex sm:inset-x-5 sm:bottom-4 items-end justify-between gap-2 transition-opacity duration-300",
+                      isHovered || touch ? "opacity-100" : "opacity-0"
                     )}
                   >
-                    <span className="text-[11px] font-bold italic text-[#111211]/70">
+                    <span className="text-xs font-bold italic text-[#111211]/75">
                       {PILLAR_COMPACT[menu.top_benefit]} {menu.benefit_scores[menu.top_benefit]}/5
                     </span>
-                    <div className="flex h-5 items-end gap-[3px]">
+                    <div className="hidden h-5 items-end gap-[3px] sm:flex">
                       {scores.map((sc, idx) => (
                         <motion.span
                           key={idx}
                           initial={false}
                           animate={{
-                            height: isHovered ? `${Math.max(20, (sc / 5) * 100)}%` : "15%",
+                            height: isHovered || touch ? `${Math.max(20, (sc / 5) * 100)}%` : "15%",
                           }}
                           transition={
                             reduced
@@ -196,18 +199,18 @@ export function CollectionEditorialView({ menus }: CollectionEditorialViewProps)
                 {/* ONE UNIFIED RAZOR-CLEAN HAIRLINE CAPTION LINE (aligned across every row) */}
                 <Link
                   href={`/drink/${menu.id}`}
-                  className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-text"
+                  className="mt-2.5 flex flex-col justify-between gap-1 border-t border-border py-2.5 text-text sm:mt-3 sm:flex-row sm:items-baseline sm:gap-3 sm:pt-3 sm:pb-0"
                 >
-                  <div className="flex min-w-0 items-baseline gap-2.5">
-                    <span className="shrink-0 text-[11px] font-bold text-muted/60">
+                  <div className="flex min-w-0 items-baseline gap-2 sm:gap-2.5">
+                    <span className="shrink-0 text-xs hidden font-bold text-muted sm:inline">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <h3 className="min-w-0 truncate text-[19px] leading-tight font-black tracking-[-0.03em]">
+                    <h3 className="min-w-0 text-md leading-tight font-black sm:truncate sm:text-[19px] tracking-[-0.03em]">
                       {menu.name}
                     </h3>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 items-center justify-between gap-2">
                     <span className="text-xs font-bold text-muted">
                       {menu.calories_250ml !== null
                         ? `${menu.calories_250ml} kcal`
@@ -247,27 +250,29 @@ export function CollectionEditorialView({ menus }: CollectionEditorialViewProps)
               return (
                 <li
                   key={m.id}
-                  onPointerEnter={() => playTick(idx % 6)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") playTick(idx % 6);
+                  }}
                   className="group relative border-b border-border/80 text-text transition-colors duration-150 first:border-t [@media(hover:hover)_and_(pointer:fine)]:hover:bg-primary [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-primary"
                 >
                   <Link
                     href={`/drink/${m.id}`}
                     className={cx(
-                      "flex items-center justify-between gap-4 py-4 pr-4 text-current transition-[padding] duration-200 sm:pr-6",
-                      idx % 2 === 1 ? "pl-3 sm:pl-16" : "pl-3 sm:pl-5"
+                      "flex items-center justify-between gap-3 py-3.5 pr-1 text-current sm:gap-4 sm:py-4 transition-[padding] duration-200 sm:pr-6",
+                      idx % 2 === 1 ? "sm:pl-16" : "sm:pl-5"
                     )}
                   >
-                    <div className="flex min-w-0 flex-1 items-baseline gap-4 sm:gap-7">
-                      <span className="w-6 shrink-0 text-xs font-bold opacity-45 group-hover:opacity-75">
+                    <div className="flex min-w-0 flex-1 items-baseline gap-2 sm:gap-7">
+                      <span className="w-6 shrink-0 text-xs font-bold opacity-65 group-hover:opacity-75">
                         {String(globalNum).padStart(2, "0")}
                       </span>
-                      <span className="allo-display min-w-0 truncate text-[20px] leading-tight font-extrabold sm:text-[26px]">
+                      <span className="allo-display min-w-0 text-num sm:truncate leading-tight font-extrabold sm:text-[26px]">
                         {m.name}
                       </span>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-5">
-                      <span className="hidden text-xs italic opacity-70 group-hover:opacity-90 sm:inline">
+                    <div className="flex shrink-0 items-center gap-2 sm:gap-5">
+                      <span className="text-xs opacity-70 group-hover:opacity-90">
                         {PILLAR_COMPACT[m.top_benefit]} {m.benefit_scores[m.top_benefit]}/5
                       </span>
                       <ArrowUpRight

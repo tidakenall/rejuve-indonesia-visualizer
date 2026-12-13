@@ -513,7 +513,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
           onSelectTheme={handleSelectTheme}
         />
 
-        <div id="main-shell" className={cx("min-h-dvh", compareIds.length > 0 && "pb-24")}>
+        <div id="main-shell" className={cx("min-h-dvh", compareIds.length > 0 && "pb-[calc(136px_+_var(--safe-b))] sm:pb-24")}>
           <a
             href="#collection"
             className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-20 focus:z-[70] focus:rounded-pill focus:bg-[#F5F3EE] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[#090A09]"
@@ -538,9 +538,9 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
           <section
             id="collection"
             aria-label="Complete Re.juve menu collection"
-            className="scroll-mt-8 bg-sunken py-20 sm:py-28"
+            className="bg-sunken py-20 rail:scroll-mt-8 sm:py-28"
           >
-            <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-10 px-6 sm:px-10 md:px-18">
+            <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-6 px-5 sm:gap-10 sm:px-10 md:px-18">
               {/* Monumental AUGE/ViV Editorial Masthead + Inline Search + Giant Live Counter */}
               <div className="flex flex-wrap items-end justify-between gap-8">
                 <div className="grid gap-3">
@@ -552,15 +552,18 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                   </h2>
                 </div>
 
-                <div className="flex flex-wrap items-end gap-8">
+                <div className="flex items-end justify-between gap-6 max-sm:w-full sm:gap-8">
                   {/* Minimal bottom-hairline live filter search */}
-                  <div className="flex h-10 w-[230px] items-center gap-2 border-b border-border pb-1 transition-colors focus-within:border-text sm:w-[260px]">
+                  <div className="flex h-11 min-w-0 flex-1 items-center gap-2 border-b border-control-edge transition-colors focus-within:border-text sm:h-10 sm:w-[260px] sm:flex-none sm:border-border sm:pb-1">
                     <Search aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={2} />
                     <input
                       type="text"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Filter formula or botanical…"
+                      placeholder="Filter drinks…"
+                      enterKeyHint="search"
+                      autoComplete="off"
+                      autoCorrect="off"
                       aria-label="Filter collection by name or ingredient"
                       className="min-w-0 flex-1 bg-transparent text-xs font-semibold text-text outline-none placeholder:text-muted/70"
                     />
@@ -569,7 +572,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                         type="button"
                         onClick={() => setSearch("")}
                         aria-label="Clear filter text"
-                        className="cursor-pointer text-muted hover:text-text"
+                        className="-mr-2 inline-flex h-control-sm w-control-sm shrink-0 cursor-pointer items-center justify-center text-muted hover:text-text"
                       >
                         <X aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
                       </button>
@@ -577,7 +580,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                   </div>
 
                   {/* Monumental count fraction */}
-                  <div className="flex items-baseline gap-1.5 leading-none">
+                  <div className="flex shrink-0 items-baseline gap-1.5 leading-none">
                     <span className="allo-display text-[clamp(36px,4.2vw,58px)] font-black tracking-[-0.04em] text-text">
                       {String(sortedMenus.length).padStart(2, "0")}
                     </span>
@@ -593,7 +596,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                 <div
                   role="group"
                   aria-label="Categories"
-                  className="flex w-full min-w-0 flex-1 items-center gap-6 overflow-x-auto border-b border-border md:border-b-0"
+                  className="scroll-strip min-w-0 flex-1 items-center gap-6 border-b border-border max-md:-mx-5 max-md:px-5 max-md:sm:-mx-10 max-md:sm:px-10 md:border-b-0"
                 >
                   <button
                     type="button"
@@ -656,7 +659,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                     type="button"
                     onClick={() => setFilterOpen(true)}
                     className={cx(
-                      "pressable inline-flex h-9 cursor-pointer items-center gap-1.5 text-xs font-bold transition-colors",
+                      "pressable inline-flex h-row cursor-pointer items-center gap-1.5 text-xs font-bold transition-colors",
                       sheetFilterCount > 0
                         ? "text-text"
                         : "text-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-text"
@@ -665,7 +668,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                     <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
                     <span>Filters</span>
                     {sheetFilterCount > 0 && (
-                      <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-pill bg-primary px-1 text-[11px] font-extrabold text-on-primary">
+                      <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-pill bg-primary px-1 text-xs font-extrabold text-on-primary">
                         {sheetFilterCount}
                       </span>
                     )}
@@ -675,7 +678,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                   <div
                     role="radiogroup"
                     aria-label="Collection display"
-                    className="inline-flex h-9 items-center gap-1 rounded-pill bg-surface p-0.5"
+                    className="inline-flex items-center gap-1 rounded-pill bg-surface p-0.5"
                   >
                     {(
                       [
@@ -691,12 +694,13 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                           type="button"
                           role="radio"
                           aria-checked={active}
+                          aria-label={label}
                           onClick={() => {
                             playSwitch();
                             setMenuView(mode);
                           }}
                           className={cx(
-                            "pressable relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-pill px-3 text-xs font-bold whitespace-nowrap",
+                            "pressable relative inline-flex h-control-sm cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-xs font-bold whitespace-nowrap",
                             active
                               ? "text-on-primary"
                               : "text-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-text"
@@ -793,9 +797,9 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
           <section
             id="compare"
             aria-label="Head-to-head formula comparison studio"
-            className="scroll-mt-8 bg-surface-hover/55 py-20 sm:py-28"
+            className="bg-surface-hover/55 py-20 rail:scroll-mt-8 sm:py-28"
           >
-            <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-8 px-6 sm:px-10 md:px-18">
+            <div className="mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] gap-6 px-5 sm:gap-8 sm:px-10 md:px-18">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <h2 className="allo-display text-[clamp(36px,5.2vw,72px)] leading-[0.92] font-black tracking-[-0.045em] text-text">
                   Compare{" "}
@@ -835,8 +839,8 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
           />
 
           {/* Sculptural Obsidian Closing Footer */}
-          <footer className="border-t border-white/10 bg-[#090A09] py-16 text-[#F5F3EE]">
-            <div className="mx-auto flex max-w-[1380px] flex-wrap items-end justify-between gap-6 px-6 sm:px-10 md:px-18">
+          <footer className="border-t border-white/10 bg-[#090A09] pt-16 pb-[calc(64px_+_var(--safe-b))] text-[#F5F3EE]">
+            <div className="mx-auto flex max-w-[1380px] flex-wrap items-end justify-between gap-6 px-5 sm:px-10 md:px-18">
               <div className="grid gap-2.5">
                 <div className="allo-brand text-[clamp(28px,4.5vw,56px)] leading-[0.95] font-black tracking-[-0.04em] text-[#F5F3EE]">
                   the side : rejuve menu lab
@@ -850,14 +854,14 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                 <button
                   type="button"
                   onClick={() => setAboutOpen(true)}
-                  className="pressable inline-flex h-10 cursor-pointer items-center rounded-pill bg-white/10 px-4 text-xs font-bold text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
+                  className="pressable inline-flex h-control cursor-pointer items-center rounded-pill bg-white/10 px-4 text-xs font-bold text-[#F5F3EE] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
                 >
                   Data &amp; sources
                 </button>
                 <button
                   type="button"
                   onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                  className="pressable inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-pill bg-[#F5F3EE] px-4 text-xs font-bold text-[#090A09] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white"
+                  className="pressable inline-flex h-control cursor-pointer items-center gap-1.5 rounded-pill bg-[#F5F3EE] px-4 text-xs font-bold text-[#090A09] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white"
                 >
                   <span>Back to top</span>
                   <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
@@ -877,10 +881,10 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
               transition={{ duration: reduced ? 0.1 : 0.2, ease: EASE_OUT }}
               style={{ backgroundColor: "var(--surface)" }}
-              className="fixed inset-x-0 bottom-4 z-40 mx-auto w-[calc(100%-24px)] max-w-[740px] rounded-floating bg-surface px-4 py-3 shadow-floating"
+              className="fixed inset-x-0 bottom-[calc(12px_+_var(--safe-b))] z-40 mx-auto w-[calc(100%-24px)] max-w-[740px] rounded-floating bg-surface p-3 shadow-floating sm:px-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+                <div className="scroll-strip min-w-0 items-center gap-1.5 max-sm:-mx-3 max-sm:px-3">
                   {compareIds.map((id) => {
                     const m = menuById.get(id);
                     if (!m) return null;
@@ -889,7 +893,8 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                         key={id}
                         type="button"
                         onClick={() => toggleCompare(id)}
-                        className="pressable inline-flex h-control-sm cursor-pointer items-center gap-1.5 rounded-pill bg-sunken px-3 text-xs font-bold text-text"
+                        aria-label={`Remove ${m.name} from compare`}
+                        className="pressable inline-flex h-control-sm shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-sunken px-3 text-xs font-bold whitespace-nowrap text-text"
                       >
                         <span>{m.name}</span>
                         <X aria-hidden="true" className="h-3 w-3 text-muted" strokeWidth={2} />
@@ -898,7 +903,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                   })}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2 max-sm:*:last:flex-1">
                   <button
                     type="button"
                     onClick={() => setCompareIds([])}
@@ -909,7 +914,7 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
                   <button
                     type="button"
                     onClick={() => scrollToSection("compare")}
-                    className="pressable inline-flex h-control-sm cursor-pointer items-center rounded-pill bg-primary px-4 text-xs font-bold text-on-primary"
+                    className="pressable inline-flex h-control-sm cursor-pointer items-center justify-center rounded-pill bg-primary px-4 text-xs font-bold text-on-primary"
                   >
                     Compare ({compareIds.length}/3)
                   </button>
@@ -930,8 +935,10 @@ export function RejuveExplorer({ dataset }: RejuveExplorerProps) {
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
               transition={{ duration: 0.16, ease: EASE_OUT }}
               className={cx(
-                "fixed right-4 z-50 rounded-pill bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-floating",
-                compareIds.length > 0 ? "bottom-24" : "bottom-5"
+                "fixed right-4 z-50 max-sm:inset-x-4 max-sm:mx-auto max-sm:w-fit rounded-pill bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-floating",
+                compareIds.length > 0 
+                  ? "bottom-[calc(128px_+_var(--safe-b))] sm:bottom-24"
+                  : "bottom-[calc(20px_+_var(--safe-b))]"
               )}
             >
               {toastMsg}

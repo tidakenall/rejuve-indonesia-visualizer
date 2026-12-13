@@ -224,7 +224,8 @@ export function CommandPalette({
             if (e.target === e.currentTarget) onClose();
           }}
           style={{ backgroundColor: "var(--scrim)" }}
-          className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12vh]"
+          data-scroll-lock
+          className="fixed inset-0 z-[60] flex items-start justify-center px-3 pt-[calc(12px_+_var(--safe-t))] sm:px-4 rail:pt-[12vh]"
         >
           <motion.div
             key="cmd-panel"
@@ -236,9 +237,9 @@ export function CommandPalette({
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: -6 }}
             transition={{ duration: reduced ? 0.08 : 0.18, ease: EASE_OUT }}
             style={{ backgroundColor: "var(--surface)", isolation: "isolate" }}
-            className="flex w-full max-w-[560px] flex-col overflow-hidden rounded-floating bg-surface shadow-floating"
+            className="flex max-h-[calc(100dvh_-_var(--safe-t)_-_var(--safe-b)_-_24px)] w-full max-w-[560px] flex-col overflow-hidden rounded-floating bg-surface shadow-floating"
           >
-            <div className="flex items-center gap-3 px-4 py-3.5">
+            <div className="flex shrink-0 items-center gap-3 px-4 py-2.5 sm:py-3.5">
               <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.75} />
               <input
                 ref={inputRef}
@@ -247,6 +248,9 @@ export function CommandPalette({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search drinks or ingredients…"
                 aria-label="Search drinks or ingredients"
+                enterKeyHint="search"
+                autoComplete="off"
+                autoCorrect="off"
                 className="min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-muted"
               />
               {query && (
@@ -254,7 +258,7 @@ export function CommandPalette({
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
-                  className="pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-pill text-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-sunken [@media(hover:hover)_and_(pointer:fine)]:hover:text-text"
+                  className="pressable inline-flex h-control-sm w-control-sm cursor-pointer items-center justify-center rounded-pill text-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-sunken [@media(hover:hover)_and_(pointer:fine)]:hover:text-text"
                 >
                   <X aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.75} />
                 </button>
@@ -262,16 +266,17 @@ export function CommandPalette({
               <button
                 type="button"
                 onClick={onClose}
-                className="pressable inline-flex h-7 cursor-pointer items-center rounded-pill bg-sunken px-2.5 text-xs font-bold text-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-text"
+                className="pressable inline-flex h-control-sm cursor-pointer items-center rounded-pill bg-sunken px-2.5 text-xs font-bold text-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-text"
               >
-                Esc
+                <span className="pointer-coarse:hidden">Esc</span>
+                <span className="hidden pointer-coarse:inline">Close</span>
               </button>
             </div>
 
             <ul
               role="listbox"
               aria-label="Search results"
-              className="grid max-h-[56vh] gap-1 overflow-y-auto px-2 pb-2"
+              className="grid min-h-0 grid-cols-[minmax(0,1fr)] gap-1 overflow-y-auto overscroll-contain px-2 pb-2 rail:max-h-[56vh]"
             >
               {results.map((entry, idx) => {
                 const isActive = idx === activeIndex;
@@ -292,7 +297,7 @@ export function CommandPalette({
                           <span className="min-w-0 flex-1 truncate text-sm font-bold text-text">
                             {entry.menu.name}
                           </span>
-                          <span className="shrink-0 text-xs text-muted">{entry.menu.category}</span>
+                          <span className="hidden shrink-0 text-xs text-muted sm:inline">{entry.menu.category}</span>
                           <span className="shrink-0 text-xs font-bold text-text">
                             {entry.menu.total_benefit_score}/40
                           </span>

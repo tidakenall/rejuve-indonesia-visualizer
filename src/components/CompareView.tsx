@@ -5,7 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
-  type PointerEvent as ReactPointerEvent,
+  type MouseEvent as ReactMouseEvent,
 } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -15,7 +15,9 @@ import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { EASE_OUT, PILLAR_COMPACT, UI_SPRING } from "@/lib/constants";
 import { drawClosedSpline, sampleClosedSpline } from "@/lib/spline";
+import { compactPolarRadius, drawPolarLabel } from "@/lib/polarLabel";
 import { playSwitch, playTick } from "@/lib/sound";
+import { useCanvasStage } from "@/lib/useCanvasStage";
 import { cx } from "@/lib/cx";
 import type { BenefitPillar, RejuveMenu } from "@/lib/types";
 
@@ -72,11 +74,11 @@ function CompareHarmonicCanvas({
   axisRef.current = activeAxisIdx;
   const drawRef = useRef<(() => void) | null>(null);
 
-  const W = 680;
-  const H = 480;
+  const { width: W, compact, visibleRef } = useCanvasStage(canvasRef, 680, 560);
+  const maxR = compact ? compactPolarRadius(W) : 166;
+  const H = compact ? (maxR + 42) * 2 : 480;
   const cx = W / 2;
   const cy = H / 2;
-  const maxR = 166;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -105,8 +107,8 @@ function CompareHarmonicCanvas({
       for (let k = 0; k < 64; k++) {
         const a = (Math.PI * 2 * k) / 64;
         const major = k % 8 === 0;
-        const r1 = maxR + 10;
-        const r2 = maxR + (major ? 20 : 14);
+        const r1 = maxR + (compact ? 4 : 10);
+        const r2 = r1 + (compact ? (major ? 6 : 3) : major ? 10 : 4);
         ctx.beginPath();
         ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
         ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
@@ -133,17 +135,16 @@ function CompareHarmonicCanvas({
 
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(a) * (maxR + 10), cy + Math.sin(a) * (maxR + 10));
+        ctx.lineTo(cx + Math.cos(a) * (maxR + (compact ? 4 : 10)), cy + Math.sin(a) * (maxR + (compact ? 4 : 10)));
         ctx.strokeStyle = isHot ? "rgba(245,243,238,0.65)" : "rgba(245,243,238,0.08)";
         ctx.lineWidth = isHot ? 1.8 : 1;
         ctx.stroke();
 
-        const lx = cx + Math.cos(a) * (maxR + 44);
-        const ly = cy + Math.sin(a) * (maxR + 34);
-        ctx.textAlign = Math.cos(a) > 0.25 ? "left" : Math.cos(a) < -0.25 ? "right" : "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = isHot ? "#F5F3EE" : "rgba(245,243,238,0.52)";
-        ctx.fillText(PILLAR_COMPACT[pillars[i].key], lx, ly);
+        ctx.fillStyle = isHot ? "#F5F3EE" : "rgba(245,243,238,0.62)";
+        drawPolarLabel(ctx, PILLAR_COMPACT[pillars[i].key], a, cx, cy, maxR, compact, {
+          x: 44,
+          y: 34,
+        });
       }
 
       // 4. Smoothly morph each bottle's 8-axis spline & draw interference waves
@@ -243,7 +244,7 @@ function CompareHarmonicCanvas({
     };
 
     const loop = () => {
-      if (!document.hidden) {
+      if (!document.hidden && visibleRef.current) {
         t += 0.02;
         draw();
       }
@@ -257,13 +258,13 @@ function CompareHarmonicCanvas({
       cancelAnimationFrame(raf);
       drawRef.current = null;
     };
-  }, [pillars, reduced]);
+  }, [pillars, reduced, W, H, cx, cy, maxR, compact, visibleRef]);
 
   useEffect(() => {
     if (reduced) drawRef.current?.();
   }, [reduced, series, activeAxisIdx]);
 
-  const handlePointer = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+  const handlePointer = (e: ReactMouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -283,11 +284,14 @@ function CompareHarmonicCanvas({
   };
 
   return (
-    <div className="atlas-coord-grid relative overflow-hidden rounded-[28px] bg-[#0B0C0B] p-4 text-[#F5F3EE]">
-      <div className="flex items-center justify-between px-2 pb-1 text-xs text-[#F5F3EE]/50">
-        <span>Sweep around any axis to spotlight the winning bottle</span>
+    <div className="atlas-coord-grid relative overflow-hidden rounded-[28px] bg-[#0B0C0B] px-2 py-4 sm:p-4 text-[#F5F3EE]">
+      <div className="flex min-h-5 items-center justify-between gap-3 px-3 pb-2 text-xs text-[#F5F3EE]/65 sm:px-2 sm:pb-1">
+        <span>
+          <span className="pointer-coarse:hidden">Sweep around</span>
+          <span className="hidden pointer-coarse:inline">Tap</span> any axis to spotlight the winning bottle
+        </span>
         {activeAxisIdx !== null && pillars[activeAxisIdx] && (
-          <span className="font-bold text-[#F5F3EE]">
+          <span className="shrink-0 font-bold text-[#F5F3EE]">
             {PILLAR_COMPACT[pillars[activeAxisIdx].key]}
           </span>
         )}
@@ -295,11 +299,15 @@ function CompareHarmonicCanvas({
       <canvas
         ref={canvasRef}
         onPointerMove={handlePointer}
-        onPointerDown={handlePointer}
-        onPointerLeave={() => onHoverAxis(null)}
+        onClick={handlePointer}
+        onPointerLeave={(e) => {
+          // A lifted finger also "leaves"; keep what was tapped on screen
+          if (e.pointerType === "mouse") onHoverAxis(null);
+        }}
         role="img"
         aria-label="Interactive 60fps harmonic interference bottle comparison astrolabe"
-        className="block aspect-[680/480] w-full cursor-crosshair touch-none"
+        style={{ aspectRatio: `${W} / ${H}` }}
+        className="block w-full cursor-crosshair touch-pan-y"
       />
     </div>
   );
@@ -402,17 +410,17 @@ export function CompareView({
   }, [pillars, diffOnly, selectedMenus]);
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 sm:gap-8">
       {/* Quick Iconic Duel Presets + Randomize + Slot Selectors */}
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="scroll-strip items-center gap-1.5 max-sm:-mx-5 max-sm:px-5 sm:flex-wrap">
             {DUEL_PRESETS.map((preset) => (
               <button
                 key={preset.label}
                 type="button"
                 onClick={() => applyPreset(preset.ids)}
-                className="pressable inline-flex h-8 cursor-pointer items-center rounded-pill bg-surface px-3.5 text-xs font-bold text-text [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface-hover"
+                className="pressable inline-flex h-control-sm shrink-0 cursor-pointer items-center rounded-pill bg-surface px-3.5 text-xs font-bold whitespace-nowrap text-text [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface-hover"
               >
                 {preset.label}
               </button>
@@ -423,7 +431,7 @@ export function CompareView({
             <button
               type="button"
               onClick={randomizeDuel}
-              className="pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-pill bg-primary px-3.5 text-xs font-bold text-on-primary"
+              className="pressable inline-flex h-control-sm cursor-pointer items-center gap-1.5 rounded-pill bg-primary px-3.5 text-xs font-bold text-on-primary"
             >
               <Shuffle aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
               <span>Shuffle duel</span>
@@ -436,7 +444,7 @@ export function CompareView({
                   onResetCompare();
                 }}
                 aria-label="Reset default comparison"
-                className="pressable inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-pill bg-surface text-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-text"
+                className="pressable inline-flex h-control-sm w-control-sm cursor-pointer items-center justify-center rounded-pill bg-surface text-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-text"
               >
                 <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
               </button>
@@ -480,7 +488,7 @@ export function CompareView({
         />
 
         {/* Right: Physical Floating Bottle Duel Stage — winning bottle springs upward dynamically! */}
-        <div className="flex flex-col justify-between gap-6 rounded-[28px] bg-sunken p-6">
+        <div className="flex flex-col justify-between gap-6 rounded-[28px] bg-sunken p-4 sm:p-6">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-xs font-bold text-muted">
               {hoveredAxisIdx !== null && pillars[hoveredAxisIdx]
@@ -495,7 +503,7 @@ export function CompareView({
           {/* Floating studio bottles side by side */}
           <div
             className={cx(
-              "grid flex-1 items-end gap-4 pt-2",
+              "grid flex-1 items-start gap-2 pt-3 sm:items-end sm:gap-4 sm:pt-2",
               selectedMenus.length === 1
                 ? "grid-cols-1"
                 : selectedMenus.length === 2
@@ -567,13 +575,13 @@ export function CompareView({
 
                   <Link
                     href={`/drink/${menu.id}`}
-                    className="mt-1 inline-flex max-w-full items-center gap-1 text-xs font-extrabold text-text hover:underline"
+                    className="mt-1 inline-flex max-w-full items-center gap-1 py-1 text-xs font-extrabold text-text hover:underline sm:py-0"
                   >
-                    <span className="truncate">{menu.name}</span>
-                    <ArrowUpRight aria-hidden="true" className="h-3 w-3 shrink-0 opacity-60" strokeWidth={2} />
+                    <span className="line-clamp-2 sm:line-clamp-1">{menu.name}</span>
+                    <ArrowUpRight aria-hidden="true" className="h-3 w-3 shrink-0 opacity-60 max-sm:hidden" strokeWidth={2} />
                   </Link>
 
-                  <span className="text-[11px] font-semibold text-muted">
+                  <span className="text-xs font-semibold text-muted">
                     {menu.calories_250ml !== null ? `${menu.calories_250ml} kcal` : menu.category}
                   </span>
                 </motion.div>
@@ -598,7 +606,7 @@ export function CompareView({
       </div>
 
       {/* KINETIC 8-AXIS TUG-OF-WAR BENEFIT COMPARISON BARS (Synced live with Astrolabe!) */}
-      <div className="grid gap-4 rounded-[28px] bg-surface p-6 sm:p-7">
+      <div className="grid gap-4 rounded-[28px] bg-surface p-4 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-sm font-black tracking-tight text-text">
             Axis-by-axis breakdown
@@ -611,13 +619,13 @@ export function CompareView({
               setDiffOnly((v) => !v);
             }}
             className={cx(
-              "pressable inline-flex h-8 cursor-pointer items-center rounded-pill px-3.5 text-xs font-bold transition-colors",
+              "pressable inline-flex h-control-sm cursor-pointer items-center rounded-pill px-3.5 text-xs font-bold transition-colors",
               diffOnly
                 ? "bg-primary text-on-primary"
                 : "bg-sunken text-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-text"
             )}
           >
-            {diffOnly ? "Showing differences only" : "Highlight differences only"}
+            {diffOnly ? "Showing differences" : "Differences only"}
           </button>
         </div>
 
@@ -637,10 +645,14 @@ export function CompareView({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.2, ease: EASE_OUT }}
-                  onPointerEnter={() => setHoveredAxisIdx(pIdx)}
-                  onPointerLeave={() => setHoveredAxisIdx(null)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") setHoveredAxisIdx(pIdx);
+                  }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType === "mouse") setHoveredAxisIdx(null);
+                  }}
                   className={cx(
-                    "grid grid-cols-[120px_minmax(0,1fr)] items-center gap-4 rounded-[14px] px-3 py-2.5 transition-colors sm:grid-cols-[150px_minmax(0,1fr)]",
+                    "grid grid-cols-[76px_minmax(0,1fr)] items-center gap-3 rounded-[14px] px-2 sm:gap-4 sm:px-3 py-2.5 transition-colors sm:grid-cols-[150px_minmax(0,1fr)]",
                     isHot ? "bg-sunken" : "bg-transparent"
                   )}
                 >
@@ -655,7 +667,7 @@ export function CompareView({
                       return (
                         <div
                           key={`${pillar.key}-${menu.id}`}
-                          className="grid grid-cols-[minmax(0,1fr)_28px] items-center gap-3"
+                          className="grid grid-cols-[minmax(0,1fr)_14px] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_28px] sm:gap-3"
                         >
                           <div className="relative h-2 w-full overflow-hidden rounded-pill bg-sunken">
                             <motion.div

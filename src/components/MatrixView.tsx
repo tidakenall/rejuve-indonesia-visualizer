@@ -90,15 +90,15 @@ export function MatrixView({ menus, pillars }: MatrixViewProps) {
   }, [hoveredPillarIdx, sortKey, pillars]);
 
   return (
-    <section aria-label="Botanical waveform signature matrix" className="grid gap-6">
+    <section aria-label="Botanical waveform signature matrix" className="grid grid-cols-[minmax(0,1fr)] gap-6">
       {/* Architectural Pillar Sort Ruler (zero boxy cells or swatch bars) */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="scroll-strip min-w-0 items-center gap-x-5 max-sm:-mx-5 max-sm:px-5 sm:flex-wrap sm:gap-y-2">
           <button
             type="button"
             onClick={() => handleSort("total")}
             className={cx(
-              "inline-flex cursor-pointer items-center gap-1 text-xs font-bold transition-colors",
+              "inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-bold whitespace-nowrap transition-colors pointer-coarse:h-11",
               sortKey === "total" ? "text-text" : "text-muted hover:text-text"
             )}
           >
@@ -117,11 +117,13 @@ export function MatrixView({ menus, pillars }: MatrixViewProps) {
               <button
                 key={p.key}
                 type="button"
-                onPointerEnter={() => setHoveredPillarIdx(idx)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") setHoveredPillarIdx(idx);
+                }}
                 onPointerLeave={() => setHoveredPillarIdx(null)}
                 onClick={() => handleSort(p.key)}
                 className={cx(
-                  "inline-flex cursor-pointer items-center gap-1 text-xs font-bold transition-colors",
+                  "inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-bold whitespace-nowrap transition-colors pointer-coarse:h-11",
                   isActive ? "text-text" : "text-muted hover:text-text"
                 )}
               >
@@ -156,23 +158,25 @@ export function MatrixView({ menus, pillars }: MatrixViewProps) {
           return (
             <li
               key={menu.id}
-              onPointerEnter={() => playTick(rowIdx % 6)}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") playTick(rowIdx % 6);
+              }}
               className="group border-b border-border/75 text-text transition-colors duration-150 first:border-t [@media(hover:hover)_and_(pointer:fine)]:hover:bg-primary [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-primary"
             >
               <Link
                 href={`/drink/${menu.id}`}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-3 py-3.5 text-current sm:px-5 lg:grid-cols-[260px_minmax(0,1fr)_96px]"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3.5 text-current sm:px-5 lg:grid-cols-[260px_minmax(0,1fr)_96px]"
               >
                 {/* Formula identity */}
-                <div className="flex min-w-0 items-baseline gap-3.5">
-                  <span className="w-6 shrink-0 text-[11px] font-bold opacity-45 group-hover:opacity-75">
+                <div className="flex min-w-0 items-baseline gap-2 sm:gap-3.5">
+                  <span className="w-6 shrink-0 text-xs font-bold opacity-65 group-hover:opacity-75">
                     {String(rowIdx + 1).padStart(2, "0")}
                   </span>
                   <div className="min-w-0">
                     <div className="truncate text-base font-extrabold tracking-tight">
                       {menu.name}
                     </div>
-                    <div className="truncate text-[11px] opacity-60 group-hover:opacity-80">
+                    <div className="truncate text-xs opacity-60 group-hover:opacity-80">
                       {menu.category}
                       {menu.calories_250ml !== null ? `, ${menu.calories_250ml} kcal` : ""}
                     </div>
@@ -180,11 +184,11 @@ export function MatrixView({ menus, pillars }: MatrixViewProps) {
                 </div>
 
                 {/* Continuous Organic Botanical Wave Signature (ZERO rectangles!) */}
-                <div className="hidden items-center justify-center lg:flex">
+                <div className="order-last col-span-2 flex w-0 min-w-full items-center justify-center lg:order-none lg:col-span-1 lg:w-auto lg:min-w-0">
                   <svg
                     viewBox="0 0 380 48"
                     aria-hidden="true"
-                    className="h-12 w-full max-w-[420px] overflow-visible"
+                    className="h-auto w-full overflow-visible lg:h-12 lg:max-w-[420px]"
                   >
                     {/* Calibrated hairline baseline */}
                     <line

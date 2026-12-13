@@ -145,7 +145,7 @@ export function DrinkEditorialPage({
         {/* Full-Bleed Obsidian Macro Photography Hero — Zero Ornaments */}
         <section
           ref={heroRef}
-          className="relative overflow-hidden bg-[#090A09] pt-24 pb-16 text-[#F5F3EE] md:pt-16"
+          className="relative overflow-hidden bg-[#090A09] pb-12 text-[#F5F3EE] sm:pb-16 rail:pt-16 bar:pt-[calc(88px_+_var(--safe-t))]"
         >
           <motion.div
             aria-hidden="true"
@@ -174,11 +174,11 @@ export function DrinkEditorialPage({
             />
           </motion.div>
 
-          <div className="relative z-10 mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] items-center gap-10 px-6 sm:px-10 md:pl-24 lg:grid-cols-[310px_minmax(0,1fr)]">
+          <div className="relative z-10 mx-auto grid max-w-[1380px] grid-cols-[minmax(0,1fr)] items-center gap-7 px-5 sm:gap-10 sm:px-10 md:pl-24 lg:grid-cols-[310px_minmax(0,1fr)]">
             {/* Borderless studio bottle plinth */}
             <motion.div
               style={reduced ? undefined : { y: bottleY, scale: bottleScale }}
-              className="mx-auto w-full max-w-[300px]"
+              className="mx-auto w-full max-w-[220px] sm:max-w-[300px]"
             >
               {menu.image ? (
                 <div className="aspect-square w-full overflow-hidden rounded-[28px] bg-[#F5F3EE] p-4 shadow-[0_32px_64px_-20px_rgba(0,0,0,0.85)]">
@@ -203,7 +203,7 @@ export function DrinkEditorialPage({
 
             {/* Editorial bottle headline & facts */}
             <div className="grid min-w-0 gap-5">
-              <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#F5F3EE]/65">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[#F5F3EE]/75">
                 <span>{menu.category}</span>
                 <span>{menu.subline}</span>
                 <span>{menu.availability_status}</span>
@@ -212,7 +212,7 @@ export function DrinkEditorialPage({
               <KineticAlloTitle
                 text={menu.name}
                 as="h1"
-                className="text-[clamp(44px,6vw,88px)] leading-[0.94] font-black tracking-[-0.045em] text-[#F5F3EE]"
+                className="text-[clamp(38px,6vw,88px)] leading-[0.94] font-black tracking-[-0.045em] text-[#F5F3EE]"
               />
 
               <p className="max-w-[54ch] text-base leading-relaxed text-[#F5F3EE]/82">
@@ -220,16 +220,16 @@ export function DrinkEditorialPage({
               </p>
 
               {/* Borderless verified metrics strip */}
-              <div className="flex flex-wrap gap-8 py-2">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-4 py-2 sm:flex sm:flex-wrap sm:gap-8">
                 <div>
-                  <div className="text-xs font-semibold text-[#F5F3EE]/50">Benefit index</div>
+                  <div className="text-xs font-semibold text-[#F5F3EE]/65">Benefit index</div>
                   <div className="text-num font-extrabold text-[#F5F3EE]">
                     {menu.total_benefit_score} / 40
                   </div>
                 </div>
                 {menu.calories_250ml !== null && (
                   <div>
-                    <div className="text-xs font-semibold text-[#F5F3EE]/50">Calories (250 ml)</div>
+                    <div className="text-xs font-semibold text-[#F5F3EE]/65">Calories (250 ml)</div>
                     <div className="text-num font-extrabold text-[#F5F3EE]">
                       {menu.calories_250ml}{" "}
                       <span className="text-xs font-normal text-[#F5F3EE]/60">kcal</span>
@@ -238,14 +238,14 @@ export function DrinkEditorialPage({
                 )}
                 {menu.sizes_ml && (
                   <div>
-                    <div className="text-xs font-semibold text-[#F5F3EE]/50">Sizes</div>
+                    <div className="text-xs font-semibold text-[#F5F3EE]/65">Sizes</div>
                     <div className="text-sm font-bold text-[#F5F3EE]">
                       {menu.sizes_ml.join(", ")} ml
                     </div>
                   </div>
                 )}
                 <div>
-                  <div className="text-xs font-semibold text-[#F5F3EE]/50">Profile</div>
+                  <div className="text-xs font-semibold text-[#F5F3EE]/65">Profile</div>
                   <div className="text-sm font-bold text-[#F5F3EE]">
                     {[
                       menu.is_plant_based ? "Plant-based" : "Contains dairy / whey",
@@ -273,9 +273,9 @@ export function DrinkEditorialPage({
         </section>
 
         {/* Borderless Alabaster Editorial Dossier */}
-        <main className="mx-auto grid max-w-[1340px] grid-cols-[minmax(0,1fr)] gap-6 px-6 py-12 sm:px-10">
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
-            <section className="grid gap-5 rounded-[26px] bg-surface p-6 sm:p-8">
+        <main className="mx-auto grid max-w-[1340px] grid-cols-[minmax(0,1fr)] gap-4 px-4 py-6 sm:gap-6 sm:px-10 sm:py-12">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-6 lg:grid-cols-2">
+            <section className="grid gap-5 rounded-[26px] bg-surface p-5 sm:p-8">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-extrabold text-text">Benefit profile</h2>
                 <span className="text-xs font-bold text-muted">{menu.total_benefit_score} / 40</span>
@@ -292,7 +292,7 @@ export function DrinkEditorialPage({
                 {sortedScores.map(([key, score]) => (
                   <div
                     key={key}
-                    className="grid grid-cols-[120px_minmax(0,1fr)_30px] items-center gap-2.5 text-xs"
+                    className="grid grid-cols-[84px_minmax(0,1fr)_30px] sm:grid-cols-[120px_minmax(0,1fr)_30px] items-center gap-2.5 text-xs"
                   >
                     <span className="truncate font-semibold text-text">
                       {PILLAR_COMPACT[key]}
@@ -312,14 +312,14 @@ export function DrinkEditorialPage({
               </div>
             </section>
 
-            <section className="grid content-start gap-6 rounded-[26px] bg-surface p-6 sm:p-8">
+            <section className="grid content-start gap-6 rounded-[26px] bg-surface p-5 sm:p-8">
               <div>
                 <h2 className="mb-2.5 text-xs font-bold text-muted">Key nutrients</h2>
                 <div className="flex flex-wrap gap-2">
                   {menu.key_nutrients.map((kn) => (
                     <span
                       key={kn}
-                      className="inline-flex h-7 items-center rounded-pill bg-sunken px-3 text-xs font-semibold text-text"
+                      className="inline-flex min-h-7 items-center rounded-pill bg-sunken px-3 py-1 text-xs font-semibold text-text"
                     >
                       {kn}
                     </span>
@@ -350,7 +350,7 @@ export function DrinkEditorialPage({
                     href={menu.image.source_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-bold text-text underline underline-offset-4"
+                    className="inline-flex min-h-control-sm items-center gap-1 font-bold text-text underline underline-offset-4"
                   >
                     <span>View product on rejuve.co.id</span>
                     <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
@@ -361,7 +361,7 @@ export function DrinkEditorialPage({
           </div>
 
           {similar.length > 0 && (
-            <section className="grid gap-5 rounded-[26px] bg-surface p-6 sm:p-8">
+            <section className="grid gap-5 rounded-[26px] bg-surface p-5 sm:p-8">
               <h2 className="text-lg font-extrabold text-text">Similar formulas</h2>
               <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {similar.map((s) => (
@@ -390,8 +390,8 @@ export function DrinkEditorialPage({
         </main>
 
         {/* Matching Footer */}
-        <footer className="bg-[#090A09] py-14 text-[#F5F3EE]">
-          <div className="mx-auto flex max-w-[1340px] flex-wrap items-end justify-between gap-6 px-6 sm:px-10">
+        <footer className="bg-[#090A09] pt-14 pb-[calc(56px_+_var(--safe-b))] text-[#F5F3EE]">
+          <div className="mx-auto flex max-w-[1340px] flex-wrap items-end justify-between gap-6 px-5 sm:px-10">
             <div className="grid gap-2">
               <Link
                 href="/"
@@ -406,7 +406,7 @@ export function DrinkEditorialPage({
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="pressable inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-pill bg-[#F5F3EE] px-4 text-xs font-bold text-[#090A09] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white"
+              className="pressable inline-flex h-control cursor-pointer items-center gap-1.5 rounded-pill bg-[#F5F3EE] px-4 text-xs font-bold text-[#090A09] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white"
             >
               <span>Back to top</span>
               <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />

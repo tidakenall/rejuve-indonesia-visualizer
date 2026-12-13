@@ -73,6 +73,7 @@ export function AboutDialog({
             if (e.target === e.currentTarget) onClose();
           }}
           style={{ backgroundColor: "var(--scrim)" }}
+          data-scroll-lock
           className="fixed inset-0 z-[60] flex items-center justify-center p-4"
         >
           <motion.div
@@ -85,9 +86,9 @@ export function AboutDialog({
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 4 }}
             transition={{ duration: reduced ? 0.08 : 0.18, ease: EASE_OUT }}
             style={{ backgroundColor: "var(--surface)", isolation: "isolate" }}
-            className="w-full max-w-[520px] overflow-hidden rounded-floating bg-surface shadow-floating"
+            className="flex max-h-[calc(100dvh_-_32px)] w-full max-w-[520px] flex-col overflow-hidden rounded-floating bg-surface shadow-floating"
           >
-            <div className="flex items-center justify-between px-6 pt-5 pb-3">
+            <div className="flex shrink-0 items-center justify-between gap-3 pt-5 pr-4 pb-3 pl-5 sm:px-6">
               <h2
                 id="about-dialog-title"
                 ref={headingRef}
@@ -106,7 +107,7 @@ export function AboutDialog({
               </button>
             </div>
 
-            <div className="grid gap-4 px-6 pb-6 text-sm text-muted">
+            <div className="grid min-h-0 gap-4 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-6 text-sm text-muted">
               <div className="grid grid-cols-3 gap-3 rounded-[18px] bg-sunken p-4">
                 <div>
                   <div className="text-xs text-muted">Menus</div>
